@@ -18,16 +18,19 @@ backend  ──► api-contract ◄── frontend ──► ui
 
 ## Setup
 
-Needs moon 2.x, Node 24, pnpm 11, PHP 8.4 and Composer.
+PHP runs in Docker, so it needs no local PHP or Composer. The TypeScript projects need moon 2.x,
+Node 24 and pnpm 11.
 
 ```sh
 pnpm install
 moon run frontend:dev
 
-# inside a PHP 8.4 environment
-composer install
-moon run backend:install backend:test
-moon run :lint :format-check :typecheck --query "language=php"
+docker compose run --rm api composer install -d /app
+docker compose run --rm api composer install
+docker compose run --rm api composer test
+docker compose run --rm api composer typecheck
+docker compose run --rm -w /app api php vendor/bin/mago lint --minimum-fail-level note apps packages
+docker compose run --rm -w /app api php vendor/bin/mago format --check apps packages
 ```
 
 ## Database

@@ -50,7 +50,8 @@ something works.
 
 ## Before you finish
 
-- Run `moon run :lint :format-check :typecheck` and the tests of the projects you changed. All must pass.
+- Run the [gate](docs/rules/tooling.md) and the tests of the projects you changed. All must pass.
+- Run PHP, Composer and migrations in Docker only, never with a local PHP.
 - Do not change lint, format or type-check config, or suppress a rule, to get past the gate.
 - Do not edit generated files: `apps/frontend/src/routeTree.gen.ts`, `packages/api-contract/src/generated/`.
 - Never commit `.env` or secrets.
