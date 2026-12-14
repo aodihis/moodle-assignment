@@ -8,9 +8,21 @@ use Doctrine\DBAL\Connection as DbalConnection;
 use Doctrine\Migrations\Configuration\Connection\ExistingConnection;
 use Doctrine\Migrations\Configuration\Migration\ConfigurationArray;
 use Doctrine\Migrations\DependencyFactory;
+use Doctrine\Migrations\MigratorConfiguration;
 
 final class Migrations
 {
+    /** Runs every migration that has not run yet. */
+    public static function migrate(DbalConnection $connection): void
+    {
+        $factory = self::factory($connection);
+        $factory->getMetadataStorage()->ensureInitialized();
+
+        $latest = $factory->getVersionAliasResolver()->resolveVersionAlias('latest');
+        $plan = $factory->getMigrationPlanCalculator()->getPlanUntilVersion($latest);
+        $factory->getMigrator()->migrate($plan, new MigratorConfiguration());
+    }
+
     public static function factory(DbalConnection $connection): DependencyFactory
     {
         $configuration = new ConfigurationArray([

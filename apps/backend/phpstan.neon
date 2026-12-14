@@ -5,6 +5,7 @@ parameters:
         - tests
         - ../../packages/api-contract/php
         - bin
+        - bin/sync
         - ../../packages/db/src
         - ../../packages/db/migrations
         - ../../packages/logger/src

@@ -1,0 +1,24 @@
+<?php
+
+/** The command line entry point. */
+
+declare(strict_types=1);
+
+use App\Db\Migrations;
+use Doctrine\DBAL\Exception as DatabaseException;
+
+$connection = require __DIR__ . '/bootstrap.php';
+
+if (array_slice($argv, offset: 1) !== ['create-schema']) {
+    fwrite(STDERR, data: "Usage: php bin/sync create-schema\n");
+    exit(2);
+}
+
+try {
+    Migrations::migrate($connection);
+} catch (DatabaseException $exception) {
+    fwrite(STDERR, "Database error: {$exception->getMessage()}\n");
+    exit(1);
+}
+
+echo "Schema is up to date.\n";
