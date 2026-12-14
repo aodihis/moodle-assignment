@@ -80,6 +80,9 @@ enrolment. The old enrolment stays, because nothing in the file says which one t
 | Ambiguity | Resolution |
 | :-- | :-- |
 | Some rows are rejected | Apply the valid rows, in one transaction |
+| A repeated row may be older than some earlier copies and newer than others | It is `stale_source` when older than the first copy, which is the one that counts |
+| A new name changes a person, but the output has one line per row | Only the row the name comes from is an `update`; the person's other unchanged rows stay `unchanged` |
+| A newer stored name, from another course | It is kept, and does not make a row an `update` |
 | Names belong to a person but repeat on every row, and may differ | The newest `source_updated_at` wins, the first row on a tie. Conflict rows and every skipped row, `stale_source` and later duplicates included, change no names |
 | Data may change between preview and apply | Apply classifies again and reports what it did |
 | An import starts while another is running | It says so, waits, then runs, so nobody has to guess when to retry |
