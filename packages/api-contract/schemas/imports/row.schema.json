@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/imports/row.schema.json",
+  "title": "ImportRow",
+  "description": "One CSV row after trimming and case normalisation.",
+  "type": "object",
+  "required": [
+    "email",
+    "first_name",
+    "last_name",
+    "course_code",
+    "role",
+    "starts_at",
+    "ends_at",
+    "status",
+    "source_updated_at"
+  ],
+  "properties": {
+    "email": { "$ref": "../common/email.schema.json", "minLength": 1 },
+    "first_name": { "type": "string", "minLength": 1 },
+    "last_name": { "type": "string", "minLength": 1 },
+    "course_code": { "type": "string", "minLength": 1 },
+    "role": { "enum": ["student", "teacher", "assistant"] },
+    "starts_at": { "$ref": "../common/local-date-time.schema.json" },
+    "ends_at": { "$ref": "../common/local-date-time.schema.json" },
+    "status": { "enum": ["active", "suspended"] },
+    "source_updated_at": { "$ref": "../common/local-date-time.schema.json" }
+  }
+}

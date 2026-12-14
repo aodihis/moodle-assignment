@@ -69,6 +69,7 @@ enrolment. The old enrolment stays, because nothing in the file says which one t
 | What a malformed row is | Too few or too many fields, or a NUL byte, is `missing_field` |
 | A quoted value that never closes swallows every row after it | The whole file fails, because the rows cannot be told apart |
 | A required column appears twice | The file fails rather than guessing which one to read |
+| Years such as `0000` fit the date format but not the database | A year before 1000 is `bad_date` |
 | What `line` counts with blank lines and multi-line quoted values | CSV records, not physical lines; blank lines are ignored |
 
 ## Import behaviour
