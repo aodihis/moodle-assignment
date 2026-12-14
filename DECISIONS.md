@@ -45,7 +45,7 @@ removed.
 | Daylight saving makes some Auckland times happen twice or not at all | The earlier one if twice, `bad_date` if not at all |
 | Names belong to a person but repeat on every row, and may differ | The newest `source_updated_at` wins |
 | "Normalise" is not defined for names or emails | Trim both, lowercase emails, change name casing only if all upper or all lower |
-| Nothing says whether `ends_at` can be empty or equal `starts_at` | To confirm with the reviewers |
+| Nothing says whether `ends_at` can be empty or equal `starts_at` | Required for now, and it may equal `starts_at`. To confirm with the reviewers; allowing an empty one needs a new migration |
 | Nothing says which rows go in `rejects.csv` | Invalid and conflict rows |
 | The sample file has a `notes` column that the brief does not list | Accept the file and do not store the column |
 
