@@ -20,6 +20,9 @@ docker compose run --rm -w /app api php vendor/bin/mago lint --minimum-fail-leve
 docker compose run --rm -w /app api php vendor/bin/mago format --check apps packages apps/backend/bin/sync
 ```
 
+- `.githooks/pre-push` runs lint, format check and the tests with coverage before a push, and
+  `.github/workflows/checks.yml` runs the same script on every pull request. Nothing runs on commit.
+  Type checks are not part of it. `pnpm install` turns the hook on.
 - To fix formatting: `moon run :format --query "language=typescript"`, and for PHP the Mago
   command above without `--check`.
 - Mago only finds `*.php` files, so `apps/backend/bin/sync` is named explicitly.
