@@ -46,12 +46,13 @@ something works.
 
 - Small commits with imperative subject lines, such as `Add course router`.
 - One logical change per commit. Its tests and docs go in the same commit.
-- Commit or push only when asked, except as [Pull requests](#pull-requests) says.
+- Never commit, push or open a pull request unless asked. Finishing a task is not a request.
 
 ## Pull requests
 
-- Open one pull request for each feature or phase, such as a task in the [plan](docs/plan.md). Commit
-  and push its branch without asking. Never merge it.
+When asked to open one:
+
+- One pull request per feature or phase, such as a task in the [plan](docs/plan.md). Never merge it.
 - If the previous pull request is not merged, branch from its branch and use that as the base.
 - Put evidence in the description: the commands run and their output, such as tests and the gate.
 - For a visible change, add screenshots, or a video for a flow of several steps. Follow the
