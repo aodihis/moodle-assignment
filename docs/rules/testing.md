@@ -2,6 +2,7 @@
 
 - `moon run api-contract:test ui:test frontend:test` runs Vitest and fails below 90% line coverage.
 - `docker compose run --rm api composer test` runs PHPUnit.
+- PHPUnit skips the `volume` group, the 200,000 row import at 128M. Run it with `docker compose run --rm api composer test -- --group volume`, after changing how an import reads, stages or reports rows.
 - `moon run tests:test` runs Vitest on `tests/`: end-to-end tests in `tests/e2e/`, integration tests that span projects in `tests/integration/`. Tests of one project stay in that project.
 - A behaviour change comes with a test.
 - Contract cases go in `packages/api-contract/fixtures/`, which both suites run.
