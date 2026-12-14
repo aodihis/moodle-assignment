@@ -26,12 +26,13 @@ final readonly class Report
     }
 
     /**
-     * Lists the rows that would not be imported, then counts every action and reason.
+     * Lists the rows that are not imported, then counts every action and reason.
      *
      * @param iterable<array{line: int, action: string, reason: string}> $rows
      * @param resource                                                  $out
+     * @param string                                                    $closing what became of the rows
      */
-    public function text(iterable $rows, mixed $out): void
+    public function text(iterable $rows, mixed $out, string $closing): void
     {
         $counts = [];
 
@@ -51,6 +52,6 @@ final readonly class Report
         }
 
         $total = array_sum($counts);
-        fwrite($out, "Rows: {$total}. Dry run, nothing was changed.\n");
+        fwrite($out, "Rows: {$total}. {$closing}\n");
     }
 }

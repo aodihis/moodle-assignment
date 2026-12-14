@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests;
 
 use App\Db\Connection;
+use App\Db\ImportRepository;
 use Doctrine\DBAL\Connection as DbalConnection;
 use PHPUnit\Framework\TestCase;
 
@@ -34,6 +35,18 @@ abstract class DatabaseTestCase extends TestCase
      */
     protected function sync(string ...$arguments): array
     {
+        return $this->finish($this->start(...$arguments));
+    }
+
+    /**
+     * Starts `bin/sync` and returns without waiting for it.
+     *
+     * @return array{resource, array<int, resource>} the process, then its output and error pipes
+     *
+     * @phpstan-impure
+     */
+    protected function start(string ...$arguments): array
+    {
         $process = proc_open(
             [PHP_BINARY, __DIR__ . '/../bin/sync', ...$arguments],
             [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
@@ -42,10 +55,57 @@ abstract class DatabaseTestCase extends TestCase
         );
 
         self::assertIsResource($process);
+
+        return [$process, $pipes];
+    }
+
+    /**
+     * @param array{resource, array<int, resource>} $run
+     *
+     * @return array{int, string, string} the exit code, standard output and standard error
+     *
+     * @phpstan-impure
+     */
+    protected function finish(array $run): array
+    {
+        [$process, $pipes] = $run;
         $output = (string) stream_get_contents($pipes[1]);
         $errors = (string) stream_get_contents($pipes[2]);
 
         return [proc_close($process), $output, $errors];
+    }
+
+    /**
+     * Runs `bin/sync` while another transaction has created the tables and not yet committed, and
+     * ends that transaction once the command is waiting on it.
+     *
+     * @return array{int, string, string} the exit code, standard output and standard error
+     *
+     * @phpstan-impure
+     */
+    protected function syncWhileTablesAreCreated(string ...$arguments): array
+    {
+        $repository = new ImportRepository($this->connect(static::DATABASE));
+        $watcher = $this->connect(static::DATABASE);
+        $run = null;
+
+        $repository->transaction(function () use ($repository, $watcher, $arguments, &$run): void {
+            $repository->createStaging();
+            $run = $this->start(...$arguments);
+            $deadline = time() + 10;
+
+            while (
+                time() < $deadline
+                && $watcher->fetchOne(
+                    "SELECT count(*) FROM pg_stat_activity
+                    WHERE datname = current_database() AND wait_event_type = 'Lock'"
+                ) === 0
+            ) {
+                usleep(10_000);
+            }
+        });
+
+        return $this->finish($run);
     }
 
     protected function connect(string $database): DbalConnection

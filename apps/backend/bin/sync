@@ -18,7 +18,7 @@ $options = CommandLine::parse(array_slice($argv, offset: 1));
 if ($options === null) {
     fwrite(STDERR, data: <<<'TEXT'
         Usage: php bin/sync create-schema
-               php bin/sync import --file <csv> --dry-run [--format=json|text]
+               php bin/sync import --file <csv> [--dry-run] [--format=json|text]
 
         TEXT);
     exit(2);
@@ -31,9 +31,22 @@ try {
         exit(0);
     }
 
-    $rows = new Service(new ImportRepository($connection))->dryRun($options['file']);
+    $service = new Service(new ImportRepository($connection));
+
+    $rows = $options['dryRun']
+        ? $service->dryRun($options['file'])
+        : $service->apply($options['file'], static function (): void {
+            fwrite(STDERR, data: "Waiting for another import to finish.\n");
+        });
+
     $report = new Report();
-    $options['format'] === 'json' ? $report->json($rows, STDOUT) : $report->text($rows, STDOUT);
+    $options['format'] === 'json'
+        ? $report->json($rows, STDOUT)
+        : $report->text(
+            $rows,
+            STDOUT,
+            $options['dryRun'] ? 'Dry run, nothing was changed.' : 'Import applied.'
+        );
 } catch (DatabaseException $exception) {
     fwrite(STDERR, "Database error: {$exception->getMessage()}\n");
     exit(1);

@@ -10,3 +10,8 @@ earlier instant for a time that happens twice. PHP 8.4 picked the later one, an 
 **`--file` without a path.** The first AI-written argument parsing took the next argument as the
 path, so `import --file --format=json --dry-run` reported an unreadable file and exited 1 instead of
 2. An AI code review reproduced it, and `CommandLineTest` now covers it.
+
+**Two processes creating the tables.** The first AI-written apply created missing tables inside its
+own long transaction, so a dry run started during the first import on a new database failed with a
+unique violation once the import committed. `create-schema` could fail the same way. AI code reviews
+found both, and `Migrations::migrate` now takes an advisory lock.

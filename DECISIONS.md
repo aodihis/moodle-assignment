@@ -85,6 +85,7 @@ enrolment. The old enrolment stays, because nothing in the file says which one t
 | A newer stored name, from another course | It is kept, and does not make a row an `update` |
 | Names belong to a person but repeat on every row, and may differ | The newest `source_updated_at` wins, the first row on a tie. Conflict rows and every skipped row, `stale_source` and later duplicates included, change no names |
 | Data may change between preview and apply | Apply classifies again and reports what it did |
+| An import runs before `create-schema` | It fails and says to run it, so tables are only created on purpose. A dry run still works, as on an empty database |
 | An import starts while another is running | It says so, waits, then runs, so nobody has to guess when to retry |
 | Nothing says whether an import runs in the request or in the background | In the request, with no queue. A job queue is the next step if large files prove too slow |
 | CLI exit codes | 0 done, even with rejected rows; 1 file or database failure; 2 bad arguments |

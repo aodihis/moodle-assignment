@@ -47,7 +47,8 @@ final class ImportCommandTest extends ImportTestCase
 
         new Report()->json([], $out);
         new Report()->json($rows, $out);
-        new Report()->text($rows, $out);
+        new Report()->text($rows, $out, 'Dry run, nothing was changed.');
+        new Report()->text([], $out, 'Import applied.');
 
         rewind($out);
         self::assertSame(
@@ -56,7 +57,8 @@ final class ImportCommandTest extends ImportTestCase
             . '{"rows":[{"line":1,"action":"conflict","reason":"role_conflict_in_file"}]}'
             . "\n"
             . "Line 1: conflict role_conflict_in_file\nconflict role_conflict_in_file: 1\n"
-            . "Rows: 1. Dry run, nothing was changed.\n",
+            . "Rows: 1. Dry run, nothing was changed.\n"
+            . "Rows: 0. Import applied.\n",
             stream_get_contents($out)
         );
     }
@@ -74,6 +76,20 @@ final class ImportCommandTest extends ImportTestCase
         self::assertSame(1, $code);
         self::assertSame('', $output);
         self::assertStringContainsString('Cannot read the file', $errors);
+    }
+
+    public function testFailsAndCreatesNothingWhenTheDatabaseHasNoTables(): void
+    {
+        $this->write($this->row('ada@example.com'));
+
+        [$code, $output, $errors] = $this->sync('import', '--file', $this->path);
+
+        self::assertSame(1, $code);
+        self::assertSame('', $output);
+        self::assertSame("The database has no tables. Run: php bin/sync create-schema\n", $errors);
+        self::assertFalse(
+            $this->connect(self::DATABASE)->createSchemaManager()->tablesExist(['people'])
+        );
     }
 
     public function testExitsWithTwoOnBadArguments(): void

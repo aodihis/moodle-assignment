@@ -12,15 +12,21 @@ use Doctrine\Migrations\MigratorConfiguration;
 
 final class Migrations
 {
-    /** Runs every migration that has not run yet. */
+    private const int LOCK = 2;
+
+    /** Runs every migration that has not run yet. A second caller waits for the first to commit. */
     public static function migrate(DbalConnection $connection): void
     {
-        $factory = self::factory($connection);
-        $factory->getMetadataStorage()->ensureInitialized();
+        $connection->transactional(static function (DbalConnection $connection): void {
+            $connection->executeStatement('SELECT pg_advisory_xact_lock(?)', [self::LOCK]);
 
-        $latest = $factory->getVersionAliasResolver()->resolveVersionAlias('latest');
-        $plan = $factory->getMigrationPlanCalculator()->getPlanUntilVersion($latest);
-        $factory->getMigrator()->migrate($plan, new MigratorConfiguration());
+            $factory = self::factory($connection);
+            $factory->getMetadataStorage()->ensureInitialized();
+
+            $latest = $factory->getVersionAliasResolver()->resolveVersionAlias('latest');
+            $plan = $factory->getMigrationPlanCalculator()->getPlanUntilVersion($latest);
+            $factory->getMigrator()->migrate($plan, new MigratorConfiguration());
+        });
     }
 
     public static function factory(DbalConnection $connection): DependencyFactory

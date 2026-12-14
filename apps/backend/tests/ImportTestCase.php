@@ -37,6 +37,22 @@ abstract class ImportTestCase extends DatabaseTestCase
         );
     }
 
+    /**
+     * @param iterable<array{line: int, action: string, reason: string}> $rows
+     *
+     * @return list<string> the action and reason of each row
+     */
+    protected function outcomes(iterable $rows): array
+    {
+        $outcomes = [];
+
+        foreach ($rows as ['action' => $action, 'reason' => $reason]) {
+            $outcomes[] = "{$action} {$reason}";
+        }
+
+        return $outcomes;
+    }
+
     protected function write(string ...$rows): void
     {
         file_put_contents($this->path, implode("\n", [self::HEADER, ...$rows]));

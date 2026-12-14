@@ -10,13 +10,13 @@ final class CommandLine
     /**
      * @param list<string> $arguments without the script name
      *
-     * @return array{file: string|null, format: string}|null a null file means create-schema,
-     *                                                       and null means bad arguments
+     * @return array{file: string|null, format: string, dryRun: bool}|null a null file means
+     *                                     create-schema, and null means bad arguments
      */
     public static function parse(array $arguments): ?array
     {
         if ($arguments === ['create-schema']) {
-            return ['file' => null, 'format' => 'text'];
+            return ['file' => null, 'format' => 'text', 'dryRun' => false];
         }
 
         if (array_shift($arguments) !== 'import') {
@@ -51,6 +51,6 @@ final class CommandLine
             $format = substr($argument, offset: 9);
         }
 
-        return $file !== '' && $dryRun ? ['file' => $file, 'format' => $format] : null;
+        return $file !== '' ? ['file' => $file, 'format' => $format, 'dryRun' => $dryRun] : null;
     }
 }

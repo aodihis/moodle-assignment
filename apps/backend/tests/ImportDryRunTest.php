@@ -105,6 +105,20 @@ final class ImportDryRunTest extends ImportTestCase
         self::assertSame(0, (int) $database->fetchOne('SELECT count(*) FROM enrolments'));
     }
 
+    public function testWaitsForAnImportThatIsCreatingTheTables(): void
+    {
+        $this->write($this->row('ada@example.com'));
+
+        [$code, , $errors] = $this->syncWhileTablesAreCreated(
+            'import',
+            '--file',
+            $this->path,
+            '--dry-run'
+        );
+
+        self::assertSame(0, $code, $errors);
+    }
+
     /** Stores a student enrolled, as of 2026-01-01, on each of the courses. */
     private function store(string $email, string ...$courses): void
     {
@@ -129,9 +143,6 @@ final class ImportDryRunTest extends ImportTestCase
         $this->write(...$rows);
         $service = new Service(new ImportRepository($this->connect(self::DATABASE)));
 
-        return array_map(
-            static fn(array $row): string => "{$row['action']} {$row['reason']}",
-            iterator_to_array($service->dryRun($this->path), preserve_keys: false)
-        );
+        return $this->outcomes($service->dryRun($this->path));
     }
 }
