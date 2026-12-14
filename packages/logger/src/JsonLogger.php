@@ -13,8 +13,9 @@ use Stringable;
 final class JsonLogger extends AbstractLogger
 {
     public function __construct(
-        private readonly string $stream = 'php://stderr',
-    ) {}
+        private readonly string $stream = 'php://stderr'
+    ) {
+    }
 
     public function log($level, string|Stringable $message, array $context = []): void
     {
@@ -22,13 +23,13 @@ final class JsonLogger extends AbstractLogger
             'time' => new DateTimeImmutable()->format(DateTimeInterface::RFC3339_EXTENDED),
             'level' => (string) $level,
             'message' => (string) $message,
-            'context' => (object) $context,
+            'context' => (object) $context
         ];
 
         file_put_contents(
             $this->stream,
             json_encode($entry, JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR) . "\n",
-            FILE_APPEND,
+            FILE_APPEND
         );
     }
 }

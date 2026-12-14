@@ -10,6 +10,7 @@ final readonly class ValidationError
         /** JSON Pointer to the invalid value, "" for the root. */
         public string $path,
         public string $keyword,
-        public string $message,
-    ) {}
+        public string $message
+    ) {
+    }
 }

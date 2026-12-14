@@ -7,4 +7,4 @@ language: 'typescript'
 tasks:
   typecheck:
     command: 'tsc --noEmit'
-    inputs: ['src/**/*', 'tsconfig.json']
+    inputs: ['src/**/*', 'tsconfig.json', '/tsconfig.base.json']

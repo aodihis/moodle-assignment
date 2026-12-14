@@ -14,6 +14,7 @@ fileGroups:
     - 'index.html'
     - '*.config.{js,ts}'
     - 'tsconfig.json'
+    - '/tsconfig.base.json'
     - '/packages/api-contract/src/**/*'
     - '/packages/api-contract/schemas/**/*'
     - '/packages/api-contract/messages.json'

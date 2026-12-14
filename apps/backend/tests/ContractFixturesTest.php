@@ -35,7 +35,7 @@ final class ContractFixturesTest extends TestCase
 
         self::assertSame(
             array_map(static fn(object $error): array => (array) $error, $case->errors),
-            array_map(static fn(ValidationError $error): array => (array) $error, $errors),
+            array_map(static fn(ValidationError $error): array => (array) $error, $errors)
         );
     }
 }

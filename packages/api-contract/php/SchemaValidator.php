@@ -29,7 +29,7 @@ final class SchemaValidator
         $messages = json_decode(
             (string) file_get_contents(__DIR__ . '/../messages.json'),
             associative: true,
-            flags: JSON_THROW_ON_ERROR,
+            flags: JSON_THROW_ON_ERROR
         );
 
         $this->messages = $messages;
@@ -97,23 +97,23 @@ final class SchemaValidator
                 fn(string $field): ValidationError => $this->error(
                     [...$error->data()->fullPath(), $field],
                     $keyword,
-                    [],
+                    []
                 ),
-                array_map(strval(...), $fields),
+                array_map(strval(...), $fields)
             ));
         }
 
         if ($error->subErrors() !== []) {
             return array_merge(...array_map(
                 $this->normalize(...),
-                array_values($error->subErrors()),
+                array_values($error->subErrors())
             ));
         }
 
         return [$this->error($error->data()->fullPath(), $keyword, [
             'type' => implode(',', (array) ($args['expected'] ?? [])),
             'format' => $args['format'] ?? '',
-            'limit' => $args['min'] ?? $args['max'] ?? '',
+            'limit' => $args['min'] ?? $args['max'] ?? ''
         ])];
     }
 
@@ -126,7 +126,7 @@ final class SchemaValidator
         $pointer = implode('', array_map(
             static fn(int|string $segment): string => '/'
             . str_replace(['~', '/'], ['~0', '~1'], (string) $segment),
-            $path,
+            $path
         ));
 
         $message = $this->messages[$keyword] ?? $this->messages['default'];

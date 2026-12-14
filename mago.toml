@@ -6,7 +6,8 @@ paths = ["apps", "packages"]
 excludes = ["**/vendor/**", "**/node_modules/**"]
 
 [formatter]
-preset = "per-cs"
+preset = "psr-12"
+space-within-grouping-parenthesis = false
 print-width = 100
 preserve-breaking-parameter-list = true
 

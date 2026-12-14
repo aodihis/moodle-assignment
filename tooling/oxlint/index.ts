@@ -7,6 +7,7 @@ import { noConditionalEmptyObjectSpreadRule } from "./rules/no-conditional-empty
 import { noImplicitStateRule } from "./rules/no-implicit-state.ts";
 import { noInlineCommentsRule } from "./rules/no-inline-comments.ts";
 import { noVariableCommentsRule } from "./rules/no-variable-comments.ts";
+import { requireAnyReasonRule } from "./rules/require-any-reason.ts";
 import { requireReadableSpacingRule } from "./rules/require-readable-spacing.ts";
 
 const antiSlopPlugin = eslintCompatPlugin({
@@ -19,6 +20,7 @@ const antiSlopPlugin = eslintCompatPlugin({
     "no-implicit-state": noImplicitStateRule,
     "no-inline-comments": noInlineCommentsRule,
     "no-variable-comments": noVariableCommentsRule,
+    "require-any-reason": requireAnyReasonRule,
     "require-readable-spacing": requireReadableSpacingRule,
   },
 });

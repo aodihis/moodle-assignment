@@ -16,7 +16,15 @@ tasks:
     deps: ['~:check-generated']
   typecheck:
     command: 'tsc --noEmit'
-    inputs: ['src/**/*', 'tests/**/*', 'schemas/**/*', 'messages.json', 'tsconfig.json']
+    inputs:
+      [
+        'src/**/*',
+        'tests/**/*',
+        'schemas/**/*',
+        'messages.json',
+        'tsconfig.json',
+        '/tsconfig.base.json',
+      ]
   test:
     command: 'vitest run'
     inputs: ['src/**/*', 'tests/**/*', 'schemas/**/*', 'fixtures/**/*', 'messages.json']

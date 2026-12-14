@@ -56,6 +56,23 @@ composer install   # at the root, installs Mago
 moon run :lint :format-check :typecheck   # both languages
 ```
 
+## Coding style
+
+PHP:
+
+- PSR-12, applied by the formatter.
+- `declare(strict_types=1)` in every file.
+- No global state: no `global`, `static` variables or static properties.
+
+TypeScript:
+
+- Strict mode on. Every `tsconfig.json` extends `tsconfig.base.json`.
+- No `any` without a reason on the line above it:
+
+```ts
+// oxlint-disable-next-line typescript/no-explicit-any -- the library types this callback as any
+```
+
 ## Validation contracts
 
 `packages/api-contract` is the single source of truth.
