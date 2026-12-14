@@ -25,6 +25,7 @@ Node 24 and pnpm 11.
 ```sh
 pnpm install
 moon run frontend:dev
+moon run api-contract:test ui:test frontend:test
 moon run tests:test
 
 docker compose run --rm api composer install -d /app
