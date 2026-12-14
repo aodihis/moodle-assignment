@@ -69,6 +69,7 @@ enrolment. The old enrolment stays, because nothing in the file says which one t
 | What a malformed row is | Too few or too many fields, or a NUL byte, is `missing_field` |
 | A quote that never closes, or closes mid-value, swallows the rows after it | The whole file fails, because the rows cannot be told apart |
 | A record can be as large as the whole file | A record over 1 MB fails the file |
+| The 1 MB check runs after the record has been read | Accepted: an unclosed quote in a file of about 600,000 rows runs out of memory at 128M instead of reporting it |
 | A course code has no length limit, but the database key does | Over 100 characters is `missing_field` |
 | A required column appears twice | The file fails rather than guessing which one to read |
 | Years such as `0000` fit the date format but not the database | A year before 1000 is `bad_date` |
@@ -82,6 +83,7 @@ enrolment. The old enrolment stays, because nothing in the file says which one t
 | Names belong to a person but repeat on every row, and may differ | The newest `source_updated_at` wins, the first row on a tie. Conflict rows and every skipped row, `stale_source` and later duplicates included, change no names |
 | Data may change between preview and apply | Apply classifies again and reports what it did |
 | An import starts while another is running | It says so, waits, then runs, so nobody has to guess when to retry |
+| Nothing says whether an import runs in the request or in the background | In the request, with no queue. A job queue is the next step if large files prove too slow |
 | CLI exit codes | 0 done, even with rejected rows; 1 file or database failure; 2 bad arguments |
 | Which rows go in `rejects.csv` | Invalid and conflict rows |
 | Columns of `rejects.csv` | The original columns plus `line` and `reason` |
