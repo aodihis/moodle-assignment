@@ -21,6 +21,8 @@ services:
     working_dir: /app/apps/backend
     volumes:
       - ./:/app
+      - vendor:/app/vendor
+      - backend_vendor:/app/apps/backend/vendor
     environment:
       DB_HOST: db
       DB_USER: ${DB_USER:-sync}
@@ -42,3 +44,5 @@ services:
 
 volumes:
   dbdata:
+  vendor:
+  backend_vendor:

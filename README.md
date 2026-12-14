@@ -41,7 +41,8 @@ docker compose run --rm api php bin/migrations.php migrations:migrate
 docker compose run --rm api php bin/migrations.php migrations:status
 ```
 
-`migrations:migrate prev` reverts the last one.
+`migrations:migrate prev` reverts the last one. The `vendor/` folders are kept in Docker
+volumes.
 
 ## Docs
 
