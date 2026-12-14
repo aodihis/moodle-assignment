@@ -2,6 +2,8 @@
 
 Ambiguities and inconsistencies found in the brief, and how each was resolved.
 
+On 14 December 2026 Moodle confirmed that open points are our call, recorded here.
+
 ## Instructions embedded outside the stated requirements
 
 **Found**
@@ -26,28 +28,58 @@ removed.
 | Ambiguity | Resolution |
 | :-- | :-- |
 | The database must match the file, but older data must never overwrite newer | Newer stored data wins |
-| Nothing says what happens to stored enrolments missing from the file, and no action means delete | Keep them, because deleting is hard to undo. To confirm with the reviewers |
+| Nothing says what happens to stored enrolments missing from the file, and no action means delete | Keep them, because deleting is hard to undo and a file may be a partial export |
 | The first duplicate in a file wins, even if a later one is newer | Followed as written |
+
+## Identity
+
+| Ambiguity | Resolution |
+| :-- | :-- |
+| Rows carry no unique ID | An enrolment is email and course code, so a changed role is an update. A person is email |
+| The same `source_updated_at` as stored, with different values | Update, because the file is the source of truth |
+| A newer `source_updated_at` with otherwise equal values | Update |
+| Only the person's name changed | Update |
+
+Known limitation: a changed email looks like a new person, and a changed course code like a new
+enrolment. The old enrolment stays, because nothing in the file says which one the row replaces.
 
 ## Reason codes
 
 | Ambiguity | Resolution |
 | :-- | :-- |
-| No code for an invalid `role` or `status`, or a malformed row | `missing_field` as the nearest fit. To confirm with the reviewers |
+| No code for an invalid `role` or `status`, or a malformed row | `missing_field` as the nearest fit |
 | A row can fail several checks but gets one reason | Checks run in a fixed order and the first failure is reported |
 | No codes defined for `update`, `unchanged`, or a row older than the database | `ok`, `ok` and `stale_source` |
 | Two `student` rows and one `teacher` row for the same person and course could be duplicates or conflicts | All three are conflicts |
 
-## Data rules
+## Input files
 
 | Ambiguity | Resolution |
 | :-- | :-- |
+| Stray spaces could make equal values differ | Trim every field and header, Unicode spaces included. Only spaces means empty |
+| Exporting systems may write `Student` or `ACTIVE` | Ignore case in `role` and `status` |
+| "Normalise" is not defined for names or emails | Lowercase emails; change name casing only if all upper or all lower |
+| Course code casing | Uppercase |
+| "ISO-8601" allows many forms | `YYYY-MM-DDTHH:MM[:SS]` only; a value with an offset is `bad_date` |
 | Daylight saving makes some Auckland times happen twice or not at all | The earlier one if twice, `bad_date` if not at all |
-| Names belong to a person but repeat on every row, and may differ | The newest `source_updated_at` wins |
-| "Normalise" is not defined for names or emails | Trim both, lowercase emails, change name casing only if all upper or all lower |
-| Nothing says whether `ends_at` can be empty or equal `starts_at` | Required for now, and it may equal `starts_at`. To confirm with the reviewers; allowing an empty one needs a new migration |
-| Nothing says which rows go in `rejects.csv` | Invalid and conflict rows |
+| Nothing says whether `ends_at` can be empty or equal `starts_at` | Required, and it may equal `starts_at` |
+| Encoding and delimiter | UTF-8 with or without a BOM, comma only; a row that is not UTF-8 is `missing_field` |
+| Header order, missing or extra columns | Match by name in any order; a missing column fails the file; ignore extras |
 | The sample file has a `notes` column that the brief does not list | Accept the file and do not store the column |
+| What `line` counts with blank lines and multi-line quoted values | CSV records after the header, not physical lines, so the first data record is 1. Blank lines are ignored and not counted |
+
+## Import behaviour
+
+| Ambiguity | Resolution |
+| :-- | :-- |
+| Some rows are rejected | Apply the valid rows, in one transaction |
+| Names belong to a person but repeat on every row, and may differ | The newest `source_updated_at` wins, the first row on a tie. Conflict rows and every skipped row, `stale_source` and later duplicates included, change no names |
+| Data may change between preview and apply | Apply classifies again and reports what it did |
+| An import starts while another is running | It says so, waits, then runs, so nobody has to guess when to retry |
+| CLI exit codes | 0 done, even with rejected rows; 1 file or database failure; 2 bad arguments |
+| Which rows go in `rejects.csv` | Invalid and conflict rows |
+| Columns of `rejects.csv` | The original columns plus `line` and `reason` |
+| A spreadsheet runs values in `rejects.csv` that start with `=`, `+`, `-`, `@`, a tab or a carriage return as formulas | Write the values untrimmed, as read from the file, and prefix those with `'` |
 
 ## Scope
 
