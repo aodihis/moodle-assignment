@@ -11,6 +11,7 @@ dependsOn:
 fileGroups:
   sources:
     - 'src/**/*'
+    - 'tests/**/*'
     - 'index.html'
     - '*.config.{js,ts}'
     - 'tsconfig.json'
@@ -28,6 +29,9 @@ tasks:
     command: 'vite build'
     inputs: ['@group(sources)']
     outputs: ['dist']
+  test:
+    command: 'vitest run'
+    inputs: ['@group(sources)']
   typecheck:
     command: 'tsc --noEmit'
     inputs: ['@group(sources)']

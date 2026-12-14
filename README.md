@@ -25,11 +25,13 @@ Node 24 and pnpm 11.
 ```sh
 pnpm install
 moon run frontend:dev
+moon run api-contract:test ui:test frontend:test
 moon run tests:test
 
 docker compose run --rm api composer install -d /app
 docker compose run --rm api composer install
 docker compose run --rm api composer test
+docker compose run --rm api composer coverage
 docker compose run --rm api composer typecheck
 docker compose run --rm -w /app api php vendor/bin/mago lint --minimum-fail-level note apps packages apps/backend/bin/sync
 docker compose run --rm -w /app api php vendor/bin/mago format --check apps packages apps/backend/bin/sync

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Tests;
 
 use App\Db\Connection;
+use App\Db\Migrations;
 use Doctrine\DBAL\Connection as DbalConnection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\Migrations\MigratorConfiguration;
 use PHPUnit\Framework\TestCase;
 
 /** Runs `bin/sync create-schema` against a database of its own. */
@@ -55,6 +57,20 @@ final class CreateSchemaTest extends TestCase
 
         $this->expectException(UniqueConstraintViolationException::class);
         $database->executeStatement($enrol);
+    }
+
+    public function testMigrationsCanBeReverted(): void
+    {
+        $database = $this->connect(self::DATABASE);
+        Migrations::migrate($database);
+
+        $factory = Migrations::factory($database);
+        $first = $factory->getVersionAliasResolver()->resolveVersionAlias('first');
+        $plan = $factory->getMigrationPlanCalculator()->getPlanUntilVersion($first);
+        $factory->getMigrator()->migrate($plan, new MigratorConfiguration());
+
+        self::assertFalse($database->createSchemaManager()->tablesExist(['people']));
+        self::assertFalse($database->createSchemaManager()->tablesExist(['enrolments']));
     }
 
     public function testRejectsAnUnknownCommand(): void

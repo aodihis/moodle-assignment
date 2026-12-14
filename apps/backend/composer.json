@@ -41,6 +41,10 @@
     },
     "scripts": {
         "test": "phpunit",
+        "coverage": [
+            "@php -d pcov.enabled=1 vendor/bin/phpunit --coverage-text --coverage-clover .phpunit.cache/clover.xml",
+            "@php bin/check-coverage.php .phpunit.cache/clover.xml 90"
+        ],
         "typecheck": "phpstan analyse --no-progress"
     },
     "config": {

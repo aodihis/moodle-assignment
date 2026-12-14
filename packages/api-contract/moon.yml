@@ -27,4 +27,12 @@ tasks:
       ]
   test:
     command: 'vitest run'
-    inputs: ['src/**/*', 'tests/**/*', 'schemas/**/*', 'fixtures/**/*', 'messages.json']
+    inputs:
+      [
+        'src/**/*',
+        'tests/**/*',
+        'schemas/**/*',
+        'fixtures/**/*',
+        'messages.json',
+        'vitest.config.ts',
+      ]
