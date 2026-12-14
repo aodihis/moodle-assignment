@@ -25,7 +25,9 @@ pnpm install
 moon run frontend:dev
 
 # inside a PHP 8.4 environment
-moon run backend:install backend:test backend:lint
+composer install
+moon run backend:install backend:test
+moon run :lint :format-check :typecheck --query "language=php"
 ```
 
 ## Conventions
@@ -36,6 +38,23 @@ moon run backend:install backend:test backend:lint
 - Give tasks `inputs` and `outputs` so caching is correct.
 - PHP and Composer commands run inside the PHP 8.4 container.
 - `.env` is never committed; commit `.env.example`.
+
+## Quality gate
+
+Every TypeScript project shares `.oxlintrc.json` (oxlint, with the custom rules in `tooling/oxlint`) and `.oxfmtrc.json` (oxfmt) at the root, and inherits
+`lint`, `format` and `format-check` from `.moon/tasks/typescript.yml`. Generated files are excluded.
+
+```sh
+moon run :lint :format-check :typecheck --query "language=typescript"
+```
+
+PHP projects share `mago.toml` (with the custom rules in `tooling/mago`) and inherit the same three
+tasks from `.moon/tasks/php.yml`. PHPStan is the backend's `typecheck`.
+
+```sh
+composer install   # at the root, installs Mago
+moon run :lint :format-check :typecheck   # both languages
+```
 
 ## Validation contracts
 

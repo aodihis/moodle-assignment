@@ -30,10 +30,3 @@ tasks:
   typecheck:
     command: 'tsc --noEmit'
     inputs: ['@group(sources)']
-  lint:
-    command: 'eslint .'
-    inputs: ['@group(sources)']
-  format:
-    command: 'prettier --write .'
-    options:
-      cache: false

@@ -1,0 +1,25 @@
+{
+    "name": "aodihis/mago-rules",
+    "description": "Custom Mago linter rules: concise docblocks, no inline comments, no implicit state, readable spacing and more.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.1",
+        "carthage-software/mago": "^1.51"
+    },
+    "autoload": {
+        "psr-4": {
+            "Aodihis\\MagoRules\\": "src/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "carthage-software/mago": true
+        }
+    },
+    "scripts": {
+        "lint": "mago lint --only aodihis/max-docblock-words,aodihis/no-array-filter-map,aodihis/no-chained-casts,aodihis/no-conditional-empty-array-spread,aodihis/no-implicit-state,aodihis/no-inline-comments,aodihis/no-variable-comments,aodihis/require-readable-spacing --minimum-fail-level note",
+        "test": "mago --workspace tests/corpus lint --only aodihis/max-docblock-words,aodihis/no-array-filter-map,aodihis/no-chained-casts,aodihis/no-conditional-empty-array-spread,aodihis/no-implicit-state,aodihis/no-inline-comments,aodihis/no-variable-comments,aodihis/require-readable-spacing --minimum-fail-level note"
+    }
+}

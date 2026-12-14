@@ -24,4 +24,3 @@ Thumbs.db
 # tool caches
 .tanstack/
 .phpunit.cache/
-.php-cs-fixer.cache

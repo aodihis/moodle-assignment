@@ -1,0 +1,24 @@
+$schema: 'https://moonrepo.dev/schemas/tasks.json'
+
+# The quality gate, inherited by every project with `language: 'typescript'`.
+inheritedBy:
+  languages: 'typescript'
+
+tasks:
+  lint:
+    command: 'oxlint -c $workspaceRoot/.oxlintrc.json --deny-warnings .'
+    inputs:
+      - '**/*'
+      - '/.oxlintrc.json'
+      - '/tooling/oxlint/**/*'
+      - '/pnpm-lock.yaml'
+  format:
+    command: 'oxfmt -c $workspaceRoot/.oxfmtrc.json .'
+    options:
+      cache: false
+  format-check:
+    command: 'oxfmt -c $workspaceRoot/.oxfmtrc.json --check .'
+    inputs:
+      - '**/*'
+      - '/.oxfmtrc.json'
+      - '/pnpm-lock.yaml'

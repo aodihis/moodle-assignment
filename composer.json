@@ -1,0 +1,16 @@
+{
+    "name": "app/tooling",
+    "description": "Repository-wide PHP quality tools",
+    "type": "project",
+    "license": "proprietary",
+    "repositories": [{ "type": "path", "url": "tooling/mago" }],
+    "require-dev": {
+        "aodihis/mago-rules": "@dev",
+        "carthage-software/mago": "^1.51"
+    },
+    "config": {
+        "allow-plugins": { "carthage-software/mago": true },
+        "platform": { "php": "8.4.1" },
+        "sort-packages": true
+    }
+}

@@ -8,9 +8,12 @@ tasks:
     command: 'node scripts/generate-types.mjs'
     inputs: ['schemas/**/*', 'scripts/**/*']
     outputs: ['src/generated']
-  lint:
+  check-generated:
     command: 'node scripts/generate-types.mjs --check'
     inputs: ['schemas/**/*', 'scripts/**/*', 'src/generated/**/*']
+  # Adds to the inherited lint task.
+  lint:
+    deps: ['~:check-generated']
   typecheck:
     command: 'tsc --noEmit'
     inputs: ['src/**/*', 'tests/**/*', 'schemas/**/*', 'messages.json', 'tsconfig.json']

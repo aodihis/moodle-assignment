@@ -1,5 +1,8 @@
-// Generates TypeScript types and the schema registry from ../schemas.
-// Run with --check to fail when the generated file is out of date.
+/**
+ * Generates TypeScript types and the schema registry from ../schemas.
+ * Run with --check to fail when the generated file is out of date.
+ */
+
 import { glob, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { compile } from 'json-schema-to-typescript';
@@ -9,36 +12,43 @@ const outFile = `${root}src/generated/index.ts`;
 
 const files = (await Array.fromAsync(glob('**/*.schema.json', { cwd: `${root}schemas` })))
   .map((file) => file.replaceAll('\\', '/'))
-  .sort();
+  .toSorted();
 
 const byId = new Map();
 const schemas = [];
+
 for (const file of files) {
   const schema = JSON.parse(await readFile(`${root}schemas/${file}`, 'utf8'));
   byId.set(schema.$id, schema);
   schemas.push({ file, schema, name: file.replace('.schema.json', '') });
 }
 
-// Inline $ref so shared fragments become plain types. Recursive schemas are not supported.
+/** Inlines $ref so shared fragments become plain types. Recursive schemas are not supported. */
 function inline(node, baseId) {
   if (Array.isArray(node)) return node.map((item) => inline(item, baseId));
+
   if (node === null || typeof node !== 'object') return node;
 
-  const { $ref, $id, $schema, ...rest } = node;
+  const { $ref, $id: _id, $schema: _schema, ...rest } = node;
+
   const own = Object.fromEntries(
     Object.entries(rest).map(([key, value]) => [key, inline(value, baseId)]),
   );
+
   if ($ref === undefined) return own;
 
   const targetId = new URL($ref, baseId).href;
   const target = byId.get(targetId);
+
   if (!target) throw new Error(`Unresolved $ref "${$ref}" in ${baseId}`);
-  const { title, ...inlined } = inline(target, targetId);
+  const { title: _title, ...inlined } = inline(target, targetId);
+
   return { ...inlined, ...own };
 }
 
 const types = [];
 const typed = schemas.filter(({ schema }) => schema.title);
+
 for (const { schema } of typed) {
   types.push(
     await compile(inline(schema, schema.$id), schema.title, {
@@ -67,6 +77,7 @@ ${typed.map(({ name, schema }) => `  '${name}': ${schema.title};`).join('\n')}
 
 if (process.argv.includes('--check')) {
   const current = await readFile(outFile, 'utf8').catch(() => '');
+
   if (current.replaceAll('\r\n', '\n') !== output) {
     console.error('Generated types are out of date. Run: moon run api-contract:generate');
     process.exit(1);

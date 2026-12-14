@@ -9,10 +9,12 @@ use DateTimeInterface;
 use Psr\Log\AbstractLogger;
 use Stringable;
 
-/** Writes one JSON object per line, to stderr by default so it does not mix with command output. */
+/** Writes one JSON object per line. Defaults to stderr, apart from command output. */
 final class JsonLogger extends AbstractLogger
 {
-    public function __construct(private readonly string $stream = 'php://stderr') {}
+    public function __construct(
+        private readonly string $stream = 'php://stderr',
+    ) {}
 
     public function log($level, string|Stringable $message, array $context = []): void
     {

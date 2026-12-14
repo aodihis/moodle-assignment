@@ -1,0 +1,28 @@
+$schema: 'https://moonrepo.dev/schemas/tasks.json'
+
+# The quality gate, inherited by every project with `language: 'php'`.
+inheritedBy:
+  languages: 'php'
+
+tasks:
+  lint:
+    command: 'php $workspaceRoot/vendor/bin/mago --workspace $workspaceRoot lint --minimum-fail-level note'
+    args: ['$projectRoot']
+    inputs:
+      - '**/*.php'
+      - '/mago.toml'
+      - '/.mago/**/*'
+      - '/tooling/mago/**/*'
+      - '/composer.lock'
+  format:
+    command: 'php $workspaceRoot/vendor/bin/mago --workspace $workspaceRoot format'
+    args: ['$projectRoot']
+    options:
+      cache: false
+  format-check:
+    command: 'php $workspaceRoot/vendor/bin/mago --workspace $workspaceRoot format --check'
+    args: ['$projectRoot']
+    inputs:
+      - '**/*.php'
+      - '/mago.toml'
+      - '/composer.lock'

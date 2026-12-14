@@ -26,7 +26,12 @@ final class SchemaValidator
         $this->validator->resolver()?->registerPrefix(self::ID_PREFIX, self::SCHEMA_DIR);
 
         /** @var array<string, string> $messages */
-        $messages = json_decode((string) file_get_contents(__DIR__ . '/../messages.json'), true, flags: JSON_THROW_ON_ERROR);
+        $messages = json_decode(
+            (string) file_get_contents(__DIR__ . '/../messages.json'),
+            associative: true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+
         $this->messages = $messages;
     }
 
@@ -42,14 +47,20 @@ final class SchemaValidator
             throw new InvalidArgumentException("Unknown schema \"{$name}\"");
         }
 
-        $error = $this->validator->validate($data, self::ID_PREFIX . "{$name}.schema.json")->error();
+        $error = $this->validator
+            ->validate($data, self::ID_PREFIX . "{$name}.schema.json")
+            ->error();
+
         if ($error === null) {
             return [];
         }
 
         $errors = $this->normalize($error);
-        usort($errors, static fn(ValidationError $a, ValidationError $b): int
-            => strcmp($a->path, $b->path) ?: strcmp($a->keyword, $b->keyword));
+        usort($errors, static function (ValidationError $a, ValidationError $b): int {
+            $byPath = strcmp($a->path, $b->path);
+
+            return $byPath !== 0 ? $byPath : strcmp($a->keyword, $b->keyword);
+        });
 
         return $errors;
     }
@@ -62,30 +73,41 @@ final class SchemaValidator
     public function assertValid(string $name, mixed $data): void
     {
         $errors = $this->validate($name, $data);
+
         if ($errors !== []) {
             throw new ValidationException($errors);
         }
     }
 
-    /** @return list<ValidationError> */
+    /**
+     * Opis reports "required" and "additionalProperties" on the parent, so this reports one error per
+     * field, as Ajv does. Keywords such as "properties" and "$ref" only wrap the real errors.
+     *
+     * @return list<ValidationError>
+     */
     private function normalize(OpisError $error): array
     {
         $keyword = $error->keyword();
         $args = $error->args();
 
-        // Opis reports these two on the parent object; report one error per field, as Ajv does.
         if ($keyword === 'required' || $keyword === 'additionalProperties') {
             $fields = $args[$keyword === 'required' ? 'missing' : 'properties'];
 
             return array_values(array_map(
-                fn(string $field): ValidationError => $this->error([...$error->data()->fullPath(), $field], $keyword, []),
+                fn(string $field): ValidationError => $this->error(
+                    [...$error->data()->fullPath(), $field],
+                    $keyword,
+                    [],
+                ),
                 array_map(strval(...), $fields),
             ));
         }
 
-        // Keywords such as "properties" and "$ref" only wrap the real errors.
         if ($error->subErrors() !== []) {
-            return array_merge(...array_map($this->normalize(...), array_values($error->subErrors())));
+            return array_merge(...array_map(
+                $this->normalize(...),
+                array_values($error->subErrors()),
+            ));
         }
 
         return [$this->error($error->data()->fullPath(), $keyword, [
@@ -102,11 +124,13 @@ final class SchemaValidator
     private function error(array $path, string $keyword, array $params): ValidationError
     {
         $pointer = implode('', array_map(
-            static fn(int|string $segment): string => '/' . str_replace(['~', '/'], ['~0', '~1'], (string) $segment),
+            static fn(int|string $segment): string => '/'
+            . str_replace(['~', '/'], ['~0', '~1'], (string) $segment),
             $path,
         ));
 
         $message = $this->messages[$keyword] ?? $this->messages['default'];
+
         foreach ($params as $key => $value) {
             $message = str_replace("{{$key}}", is_scalar($value) ? (string) $value : '', $message);
         }

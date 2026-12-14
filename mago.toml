@@ -1,0 +1,17 @@
+# The lint and format rules for every PHP package. Do not add per-package configs.
+php-version = "8.4"
+
+[source]
+paths = ["apps", "packages"]
+excludes = ["**/vendor/**", "**/node_modules/**"]
+
+[formatter]
+preset = "per-cs"
+print-width = 100
+preserve-breaking-parameter-list = true
+
+[extension-hosts.aodihis]
+command = ["php", ".mago/worker.php"]
+
+[linter.rules]
+strict-types = { level = "error" }

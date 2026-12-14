@@ -19,7 +19,11 @@
     "schema": "examples/create-example.request",
     "data": { "name": "Ada", "email": "nope", "age": -1, "admin": true },
     "errors": [
-      { "path": "/admin", "keyword": "additionalProperties", "message": "This field is not allowed." },
+      {
+        "path": "/admin",
+        "keyword": "additionalProperties",
+        "message": "This field is not allowed."
+      },
       { "path": "/age", "keyword": "minimum", "message": "Must be at least 0." },
       { "path": "/email", "keyword": "format", "message": "Must be a valid email." }
     ]
@@ -43,7 +47,9 @@
       "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "email": "ada@example.com"
     },
-    "errors": [{ "path": "/name", "keyword": "maxLength", "message": "Must be at most 100 characters." }]
+    "errors": [
+      { "path": "/name", "keyword": "maxLength", "message": "Must be at most 100 characters." }
+    ]
   },
   {
     "name": "rejects a body that is not an object",

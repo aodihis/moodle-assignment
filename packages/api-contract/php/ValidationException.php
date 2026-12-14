@@ -9,8 +9,9 @@ use RuntimeException;
 final class ValidationException extends RuntimeException
 {
     /** @param list<ValidationError> $errors */
-    public function __construct(public readonly array $errors)
-    {
+    public function __construct(
+        public readonly array $errors,
+    ) {
         parent::__construct('The request data is invalid.');
     }
 }

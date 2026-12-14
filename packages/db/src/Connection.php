@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Db;
 
 use PDO;
+use SensitiveParameter;
 
 final class Connection
 {
@@ -12,6 +13,7 @@ final class Connection
         string $host,
         string $database,
         string $user,
+        #[SensitiveParameter]
         string $password,
         int $port = 5432,
     ): PDO {

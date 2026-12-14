@@ -12,7 +12,13 @@
       "required": ["code", "message", "details"],
       "properties": {
         "code": {
-          "enum": ["validation_failed", "invalid_json", "not_found", "method_not_allowed", "internal_error"]
+          "enum": [
+            "validation_failed",
+            "invalid_json",
+            "not_found",
+            "method_not_allowed",
+            "internal_error"
+          ]
         },
         "message": { "type": "string" },
         "details": {
