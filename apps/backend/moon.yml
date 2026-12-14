@@ -13,10 +13,12 @@ dependsOn:
 fileGroups:
   sources:
     - 'src/**/*'
+    - 'bin/**/*'
     - '/packages/api-contract/php/**/*'
     - '/packages/api-contract/schemas/**/*'
     - '/packages/api-contract/messages.json'
     - '/packages/db/src/**/*'
+    - '/packages/db/migrations/**/*'
     - '/packages/logger/src/**/*'
   tests:
     - 'tests/**/*'

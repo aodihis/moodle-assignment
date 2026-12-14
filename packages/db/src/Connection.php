@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Db;
 
-use PDO;
+use Doctrine\DBAL\Connection as DbalConnection;
+use Doctrine\DBAL\DriverManager;
 use SensitiveParameter;
 
 final class Connection
@@ -16,11 +17,14 @@ final class Connection
         #[SensitiveParameter]
         string $password,
         int $port = 5432
-    ): PDO {
-        return new PDO("pgsql:host={$host};port={$port};dbname={$database}", $user, $password, [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false
+    ): DbalConnection {
+        return DriverManager::getConnection([
+            'driver' => 'pdo_pgsql',
+            'host' => $host,
+            'port' => $port,
+            'dbname' => $database,
+            'user' => $user,
+            'password' => $password
         ]);
     }
 }

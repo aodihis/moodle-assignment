@@ -15,6 +15,7 @@ src/modules/<ModuleName>/
 - Add another file only when one of these has clearly more than one job.
 - A module may use another module's `Service`, never its `Router` or `Schema`.
 - Database access goes through repositories in `packages/db`, called from services only.
+  Repositories use the Doctrine DBAL connection. No ORM.
 - Log with `App\Logger\JsonLogger`. Never log secrets or whole request bodies.
 - Read the environment in the entry point only, and pass values down.
 - Folder and namespace match: `src/modules/Course/` is `App\Modules\Course`.
