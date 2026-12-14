@@ -48,7 +48,7 @@ abstract class DatabaseTestCase extends TestCase
     protected function start(string ...$arguments): array
     {
         $process = proc_open(
-            [PHP_BINARY, __DIR__ . '/../bin/sync', ...$arguments],
+            [PHP_BINARY, '-d', 'memory_limit=128M', __DIR__ . '/../bin/sync', ...$arguments],
             [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
             env_vars: [...getenv(), 'DB_NAME' => static::DATABASE]
