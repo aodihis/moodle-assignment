@@ -18,6 +18,9 @@ final class SchemaValidator
     /** @var array<string, string> */
     private readonly array $messages;
 
+    /** @var array<string, bool> */
+    private array $known = [];
+
     public function __construct()
     {
         $this->validator = new Validator();
@@ -43,7 +46,9 @@ final class SchemaValidator
      */
     public function validate(string $name, mixed $data): array
     {
-        if (!is_file(self::SCHEMA_DIR . "/{$name}.schema.json")) {
+        $this->known[$name] ??= is_file(self::SCHEMA_DIR . "/{$name}.schema.json");
+
+        if (!$this->known[$name]) {
             throw new InvalidArgumentException("Unknown schema \"{$name}\"");
         }
 

@@ -14,6 +14,7 @@ src/modules/<ModuleName>/
 - `Service.php`: business logic. Takes and returns plain values, with no HTTP types.
 - Add another file only when one of these has clearly more than one job.
 - A module may use another module's `Service`, never its `Router` or `Schema`.
+- `src/Helpers/` holds stateless conversions that are not tied to a module.
 - Database access goes through repositories in `packages/db`, called from services only.
   Repositories use the Doctrine DBAL connection. No ORM.
 - Log with `App\Logger\JsonLogger`. Never log secrets or whole request bodies.
