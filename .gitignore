@@ -5,6 +5,7 @@
 # dependencies
 node_modules/
 vendor/
+!tooling/oxlint/vendor/
 
 # build and test output
 dist/
