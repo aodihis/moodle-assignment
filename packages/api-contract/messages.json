@@ -1,0 +1,18 @@
+{
+  "required": "This field is required.",
+  "additionalProperties": "This field is not allowed.",
+  "type": "Must be of type {type}.",
+  "format": "Must be a valid {format}.",
+  "pattern": "Has an invalid format.",
+  "enum": "Must be one of the allowed values.",
+  "const": "Must be the expected value.",
+  "minLength": "Must be at least {limit} characters.",
+  "maxLength": "Must be at most {limit} characters.",
+  "minimum": "Must be at least {limit}.",
+  "maximum": "Must be at most {limit}.",
+  "exclusiveMinimum": "Must be greater than {limit}.",
+  "exclusiveMaximum": "Must be less than {limit}.",
+  "minItems": "Must contain at least {limit} items.",
+  "maxItems": "Must contain at most {limit} items.",
+  "default": "Is invalid."
+}

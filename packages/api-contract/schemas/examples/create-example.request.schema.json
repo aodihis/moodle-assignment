@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/examples/create-example.request.schema.json",
+  "title": "CreateExampleRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "email"],
+  "properties": {
+    "name": { "$ref": "../common/non-blank-string.schema.json", "maxLength": 100 },
+    "email": { "$ref": "../common/email.schema.json" },
+    "age": { "type": "integer", "minimum": 0, "maximum": 150 }
+  }
+}

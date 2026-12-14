@@ -7,3 +7,30 @@ language: 'php'
 dependsOn:
   - 'database'
   - 'api-contract'
+
+# Run these inside a PHP 8.4 environment (the Docker container), not an older or newer PHP.
+fileGroups:
+  sources:
+    - 'src/**/*'
+    - '/packages/api-contract/php/**/*'
+    - '/packages/api-contract/schemas/**/*'
+    - '/packages/api-contract/messages.json'
+  tests:
+    - 'tests/**/*'
+    - '/packages/api-contract/fixtures/**/*'
+
+tasks:
+  install:
+    command: 'composer install'
+    options:
+      cache: false
+  test:
+    command: 'composer test'
+    inputs: ['@group(sources)', '@group(tests)', 'composer.lock', 'phpunit.xml']
+  lint:
+    command: 'composer lint'
+    inputs: ['@group(sources)', '@group(tests)', 'composer.lock', 'phpstan.neon', '.php-cs-fixer.dist.php']
+  format:
+    command: 'composer format'
+    options:
+      cache: false

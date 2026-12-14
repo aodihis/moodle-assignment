@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/examples/example.schema.json",
+  "title": "Example",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "email", "createdAt"],
+  "properties": {
+    "id": { "$ref": "../common/uuid.schema.json" },
+    "name": { "$ref": "../common/non-blank-string.schema.json" },
+    "email": { "$ref": "../common/email.schema.json" },
+    "age": { "type": "integer" },
+    "createdAt": { "$ref": "../common/date-time.schema.json" }
+  }
+}

@@ -6,3 +6,32 @@ language: 'typescript'
 
 dependsOn:
   - 'api-contract'
+
+fileGroups:
+  sources:
+    - 'src/**/*'
+    - 'index.html'
+    - '*.config.{js,ts}'
+    - 'tsconfig.json'
+    - '/packages/api-contract/src/**/*'
+    - '/packages/api-contract/schemas/**/*'
+    - '/packages/api-contract/messages.json'
+
+tasks:
+  dev:
+    command: 'vite'
+    preset: 'server'
+  build:
+    command: 'vite build'
+    inputs: ['@group(sources)']
+    outputs: ['dist']
+  typecheck:
+    command: 'tsc --noEmit'
+    inputs: ['@group(sources)']
+  lint:
+    command: 'eslint .'
+    inputs: ['@group(sources)']
+  format:
+    command: 'prettier --write .'
+    options:
+      cache: false

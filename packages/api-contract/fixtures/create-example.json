@@ -1,0 +1,54 @@
+[
+  {
+    "name": "accepts a valid request",
+    "schema": "examples/create-example.request",
+    "data": { "name": "Ada", "email": "ada@example.com", "age": 36 },
+    "errors": []
+  },
+  {
+    "name": "reports every missing field",
+    "schema": "examples/create-example.request",
+    "data": {},
+    "errors": [
+      { "path": "/email", "keyword": "required", "message": "This field is required." },
+      { "path": "/name", "keyword": "required", "message": "This field is required." }
+    ]
+  },
+  {
+    "name": "reports format, range and unknown fields together",
+    "schema": "examples/create-example.request",
+    "data": { "name": "Ada", "email": "nope", "age": -1, "admin": true },
+    "errors": [
+      { "path": "/admin", "keyword": "additionalProperties", "message": "This field is not allowed." },
+      { "path": "/age", "keyword": "minimum", "message": "Must be at least 0." },
+      { "path": "/email", "keyword": "format", "message": "Must be a valid email." }
+    ]
+  },
+  {
+    "name": "rejects a blank name",
+    "schema": "examples/create-example.request",
+    "data": { "name": "   ", "email": "ada@example.com" },
+    "errors": [{ "path": "/name", "keyword": "pattern", "message": "Has an invalid format." }]
+  },
+  {
+    "name": "rejects a wrong type",
+    "schema": "examples/create-example.request",
+    "data": { "name": 5, "email": "ada@example.com" },
+    "errors": [{ "path": "/name", "keyword": "type", "message": "Must be of type string." }]
+  },
+  {
+    "name": "rejects a name that is too long",
+    "schema": "examples/create-example.request",
+    "data": {
+      "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "email": "ada@example.com"
+    },
+    "errors": [{ "path": "/name", "keyword": "maxLength", "message": "Must be at most 100 characters." }]
+  },
+  {
+    "name": "rejects a body that is not an object",
+    "schema": "examples/create-example.request",
+    "data": [],
+    "errors": [{ "path": "", "keyword": "type", "message": "Must be of type object." }]
+  }
+]

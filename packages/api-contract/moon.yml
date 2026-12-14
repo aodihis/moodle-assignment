@@ -1,3 +1,19 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
 layer: 'library'
+language: 'typescript'
+
+tasks:
+  generate:
+    command: 'node scripts/generate-types.mjs'
+    inputs: ['schemas/**/*', 'scripts/**/*']
+    outputs: ['src/generated']
+  lint:
+    command: 'node scripts/generate-types.mjs --check'
+    inputs: ['schemas/**/*', 'scripts/**/*', 'src/generated/**/*']
+  typecheck:
+    command: 'tsc --noEmit'
+    inputs: ['src/**/*', 'tests/**/*', 'schemas/**/*', 'messages.json', 'tsconfig.json']
+  test:
+    command: 'vitest run'
+    inputs: ['src/**/*', 'tests/**/*', 'schemas/**/*', 'fixtures/**/*', 'messages.json']
