@@ -4,36 +4,19 @@ declare(strict_types=1);
 
 namespace App\Tests;
 
-use App\Db\Connection;
 use App\Db\Migrations;
-use Doctrine\DBAL\Connection as DbalConnection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\Migrations\MigratorConfiguration;
-use PHPUnit\Framework\TestCase;
 
 /** Runs `bin/sync create-schema` against a database of its own. */
-final class CreateSchemaTest extends TestCase
+final class CreateSchemaTest extends DatabaseTestCase
 {
-    private const DATABASE = 'sync_create_schema_test';
-
-    protected function setUp(): void
-    {
-        $server = $this->connect((string) getenv('DB_NAME'));
-        $server->executeStatement('DROP DATABASE IF EXISTS ' . self::DATABASE . ' WITH (FORCE)');
-        $server->executeStatement('CREATE DATABASE ' . self::DATABASE);
-    }
-
-    protected function tearDown(): void
-    {
-        $this->connect((string) getenv('DB_NAME'))->executeStatement(
-            'DROP DATABASE IF EXISTS ' . self::DATABASE . ' WITH (FORCE)'
-        );
-    }
+    protected const string DATABASE = 'sync_create_schema_test';
 
     public function testCreatesTheTablesAndCanRunAgain(): void
     {
-        self::assertSame(0, $this->sync('create-schema'));
-        self::assertSame(0, $this->sync('create-schema'));
+        self::assertSame(0, $this->sync('create-schema')[0]);
+        self::assertSame(0, $this->sync('create-schema')[0]);
 
         $tables = $this->connect(self::DATABASE)->fetchFirstColumn(
             "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename"
@@ -75,33 +58,6 @@ final class CreateSchemaTest extends TestCase
 
     public function testRejectsAnUnknownCommand(): void
     {
-        self::assertSame(2, $this->sync('nonsense'));
-    }
-
-    /** @phpstan-impure */
-    private function sync(string $command): int
-    {
-        $process = proc_open(
-            [PHP_BINARY, __DIR__ . '/../bin/sync', $command],
-            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
-            $pipes,
-            env_vars: [...getenv(), 'DB_NAME' => self::DATABASE]
-        );
-
-        self::assertIsResource($process);
-        stream_get_contents($pipes[1]);
-        stream_get_contents($pipes[2]);
-
-        return proc_close($process);
-    }
-
-    private function connect(string $database): DbalConnection
-    {
-        return Connection::create(
-            (string) getenv('DB_HOST'),
-            $database,
-            (string) getenv('DB_USER'),
-            (string) getenv('DB_PASSWORD')
-        );
+        self::assertSame(2, $this->sync('nonsense')[0]);
     }
 }
