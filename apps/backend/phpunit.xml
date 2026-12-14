@@ -10,4 +10,13 @@
             <directory>tests</directory>
         </testsuite>
     </testsuites>
+    <source>
+        <include>
+            <directory>src</directory>
+            <directory>../../packages/api-contract/php</directory>
+            <directory>../../packages/db/src</directory>
+            <directory>../../packages/db/migrations</directory>
+            <directory>../../packages/logger/src</directory>
+        </include>
+    </source>
 </phpunit>
