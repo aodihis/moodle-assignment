@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Modules\Import;
 
 use App\Db\ImportRepository;
+use Closure;
 use Generator;
 use RuntimeException;
 
-/** Says what importing a CSV file would do. */
+/** Imports a CSV file, or says what importing it would do. */
 final readonly class Service
 {
     private const int BATCH_ROWS = 1000;
@@ -36,16 +37,37 @@ final readonly class Service
         $this->repository->begin();
 
         try {
-            $this->stage($path);
+            $this->classify($path);
 
-            yield from $this->repository->classify();
+            yield from $this->repository->classified();
         } finally {
             $this->repository->rollBack();
         }
     }
 
-    private function stage(string $path): void
+    /**
+     * Imports the valid rows in one transaction, one import at a time.
+     *
+     * @param Closure(): void $waiting called when another import has to finish first
+     *
+     * @return Generator<int, array{line: int, action: string, reason: string}> what was done, in file order
+     *
+     * @throws RuntimeException when the file cannot be read as a whole
+     */
+    public function apply(string $path, Closure $waiting): Generator
     {
+        $this->repository->transaction(function () use ($path, $waiting): void {
+            $this->repository->lock($waiting);
+            $this->classify($path);
+            $this->repository->save();
+        });
+
+        return $this->repository->classified();
+    }
+
+    private function classify(string $path): void
+    {
+        $this->repository->createStaging();
         $batch = [];
 
         foreach ($this->reader->records($path) as $line => $record) {
@@ -61,5 +83,7 @@ final readonly class Service
         if ($batch !== []) {
             $this->repository->stage($batch);
         }
+
+        $this->repository->classify();
     }
 }

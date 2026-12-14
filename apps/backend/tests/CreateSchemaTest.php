@@ -60,4 +60,11 @@ final class CreateSchemaTest extends DatabaseTestCase
     {
         self::assertSame(2, $this->sync('nonsense')[0]);
     }
+
+    public function testWaitsForAnImportThatIsCreatingTheTables(): void
+    {
+        [$code, , $errors] = $this->syncWhileTablesAreCreated('create-schema');
+
+        self::assertSame(0, $code, $errors);
+    }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Db;
 
+use Closure;
 use Doctrine\DBAL\Connection as DbalConnection;
 use Generator;
 
@@ -35,46 +36,115 @@ final readonly class ImportRepository
                     (v.role, v.starts_at, v.ends_at, v.status, v.source_updated_at) AS differs
             FROM valid v
             LEFT JOIN enrolments e USING (email, course_code)
-        ), renames AS (
-            SELECT n.line
+        ), naming AS (
+            SELECT n.line,
+                p.email IS NOT NULL
+                    AND (n.first_name, n.last_name) IS DISTINCT FROM (p.first_name, p.last_name)
+                    AS renames
             FROM (
                 SELECT DISTINCT ON (email) *
                 FROM judged
                 WHERE rejection IS NULL
                 ORDER BY email, source_updated_at DESC, line
             ) n
-            JOIN people p USING (email)
-            WHERE n.source_updated_at >= p.source_updated_at
-                AND (n.first_name, n.last_name) IS DISTINCT FROM (p.first_name, p.last_name)
+            LEFT JOIN people p USING (email)
+            WHERE p.email IS NULL
+                OR n.source_updated_at >= p.source_updated_at
+                AND (n.first_name, n.last_name, n.source_updated_at)
+                    IS DISTINCT FROM (p.first_name, p.last_name, p.source_updated_at)
         )
         SELECT s.line,
             CASE
                 WHEN j.rejection = 'role_conflict_in_file' THEN 'conflict'
                 WHEN s.reason IS NOT NULL OR j.rejection IS NOT NULL THEN 'skip'
                 WHEN j.missing THEN 'create'
-                WHEN j.differs OR r.line IS NOT NULL THEN 'update'
+                WHEN j.differs OR n.renames THEN 'update'
                 ELSE 'unchanged'
             END AS action,
-            coalesce(s.reason, j.rejection, 'ok') AS reason
+            coalesce(s.reason, j.rejection, 'ok') AS reason,
+            n.line IS NOT NULL AS writes_person,
+            j.rejection IS NULL AND j.differs AS writes_enrolment
         FROM staged s
         LEFT JOIN judged j USING (line)
-        LEFT JOIN renames r USING (line)
-        ORDER BY s.line
+        LEFT JOIN naming n USING (line)
         SQL;
+
+    private const string SAVE_PEOPLE = <<<'SQL'
+        INSERT INTO people (email, first_name, last_name, source_updated_at)
+        SELECT s.email, s.first_name, s.last_name, s.source_updated_at
+        FROM staged s
+        JOIN classified c USING (line)
+        WHERE c.writes_person
+        ON CONFLICT (email) DO UPDATE
+        SET first_name = excluded.first_name,
+            last_name = excluded.last_name,
+            source_updated_at = excluded.source_updated_at
+        SQL;
+
+    private const string SAVE_ENROLMENTS = <<<'SQL'
+        INSERT INTO enrolments (email, course_code, role, starts_at, ends_at, status, source_updated_at)
+        SELECT s.email, s.course_code, s.role, s.starts_at, s.ends_at, s.status, s.source_updated_at
+        FROM staged s
+        JOIN classified c USING (line)
+        WHERE c.writes_enrolment
+        ON CONFLICT (email, course_code) DO UPDATE
+        SET role = excluded.role,
+            starts_at = excluded.starts_at,
+            ends_at = excluded.ends_at,
+            status = excluded.status,
+            source_updated_at = excluded.source_updated_at
+        SQL;
+
+    private const int LOCK = 1;
 
     public function __construct(
         private DbalConnection $connection
     ) {
     }
 
-    /**
-     * Opens a transaction holding an empty staging table. A new database also gets the tables it
-     * lacks, which the rollback removes again.
-     */
     public function begin(): void
     {
         $this->connection->beginTransaction();
+    }
 
+    public function rollBack(): void
+    {
+        $this->connection->rollBack();
+    }
+
+    /**
+     * Commits what the work did, or nothing when it throws.
+     *
+     * @param Closure(): void $work
+     */
+    public function transaction(Closure $work): void
+    {
+        $this->connection->transactional($work);
+    }
+
+    /**
+     * Waits until no other import holds the lock, which lasts until the transaction ends. Its key
+     * only has to be the same for every import, and unlike the one migrations take.
+     *
+     * @param Closure(): void $waiting called first when there is a wait
+     */
+    public function lock(Closure $waiting): void
+    {
+        if (
+            $this->connection->fetchOne('SELECT pg_try_advisory_xact_lock(?)', [self::LOCK])
+            === false
+        ) {
+            $waiting();
+            $this->connection->executeStatement('SELECT pg_advisory_xact_lock(?)', [self::LOCK]);
+        }
+    }
+
+    /**
+     * Creates an empty staging table in the open transaction. A new database also gets the tables
+     * it lacks.
+     */
+    public function createStaging(): void
+    {
         if (!$this->connection->createSchemaManager()->tablesExist(['people', 'enrolments'])) {
             Migrations::migrate($this->connection);
         }
@@ -108,19 +178,30 @@ final readonly class ImportRepository
     /**
      * The first matching check wins. A person's names come from their newest accepted row.
      * A row is an update when it changes its enrolment, or is the one that renames its person.
-     *
-     * @return Generator<int, array{line: int, action: string, reason: string}> in file order
+     * The result outlives the transaction if that commits.
      */
-    public function classify(): Generator
+    public function classify(): void
     {
-        /** @var iterable<array{line: int, action: string, reason: string}> $rows */
-        $rows = $this->connection->iterateAssociative(self::CLASSIFY);
-
-        yield from $rows;
+        $this->connection->executeStatement('DROP TABLE IF EXISTS pg_temp.classified');
+        $this->connection->executeStatement('CREATE TEMPORARY TABLE classified AS '
+        . self::CLASSIFY);
     }
 
-    public function rollBack(): void
+    /** Writes the people and enrolments that classification marked. */
+    public function save(): void
     {
-        $this->connection->rollBack();
+        $this->connection->executeStatement(self::SAVE_PEOPLE);
+        $this->connection->executeStatement(self::SAVE_ENROLMENTS);
+    }
+
+    /** @return Generator<int, array{line: int, action: string, reason: string}> in file order */
+    public function classified(): Generator
+    {
+        /** @var iterable<array{line: int, action: string, reason: string}> $rows */
+        $rows = $this->connection->iterateAssociative(
+            'SELECT line, action, reason FROM classified ORDER BY line'
+        );
+
+        yield from $rows;
     }
 }
