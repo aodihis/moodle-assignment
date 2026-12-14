@@ -34,15 +34,11 @@ final readonly class Service
      */
     public function dryRun(string $path): Generator
     {
-        $this->repository->begin();
-
-        try {
+        return $this->repository->rolledBack(function () use ($path): Generator {
             $this->classify($path);
 
             yield from $this->repository->classified();
-        } finally {
-            $this->repository->rollBack();
-        }
+        });
     }
 
     /**
@@ -52,10 +48,16 @@ final readonly class Service
      *
      * @return Generator<int, array{line: int, action: string, reason: string}> what was done, in file order
      *
-     * @throws RuntimeException when the file cannot be read as a whole
+     * @throws RuntimeException when the database has no tables, or the file cannot be read as a whole
      */
     public function apply(string $path, Closure $waiting): Generator
     {
+        if (!$this->repository->hasTables()) {
+            throw new RuntimeException(
+                'The database has no tables. Run: php bin/sync create-schema'
+            );
+        }
+
         $this->repository->transaction(function () use ($path, $waiting): void {
             $this->repository->lock($waiting);
             $this->classify($path);

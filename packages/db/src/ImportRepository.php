@@ -102,14 +102,22 @@ final readonly class ImportRepository
     ) {
     }
 
-    public function begin(): void
+    /**
+     * Yields what the work yields, then undoes whatever it did.
+     *
+     * @param Closure(): Generator<int, array{line: int, action: string, reason: string}> $work
+     *
+     * @return Generator<int, array{line: int, action: string, reason: string}>
+     */
+    public function rolledBack(Closure $work): Generator
     {
         $this->connection->beginTransaction();
-    }
 
-    public function rollBack(): void
-    {
-        $this->connection->rollBack();
+        try {
+            yield from $work();
+        } finally {
+            $this->connection->rollBack();
+        }
     }
 
     /**
@@ -139,13 +147,18 @@ final readonly class ImportRepository
         }
     }
 
+    public function hasTables(): bool
+    {
+        return $this->connection->createSchemaManager()->tablesExist(['people', 'enrolments']);
+    }
+
     /**
      * Creates an empty staging table in the open transaction. A new database also gets the tables
      * it lacks.
      */
     public function createStaging(): void
     {
-        if (!$this->connection->createSchemaManager()->tablesExist(['people', 'enrolments'])) {
+        if (!$this->hasTables()) {
             Migrations::migrate($this->connection);
         }
 

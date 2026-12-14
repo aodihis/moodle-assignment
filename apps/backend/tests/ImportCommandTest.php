@@ -78,6 +78,20 @@ final class ImportCommandTest extends ImportTestCase
         self::assertStringContainsString('Cannot read the file', $errors);
     }
 
+    public function testFailsAndCreatesNothingWhenTheDatabaseHasNoTables(): void
+    {
+        $this->write($this->row('ada@example.com'));
+
+        [$code, $output, $errors] = $this->sync('import', '--file', $this->path);
+
+        self::assertSame(1, $code);
+        self::assertSame('', $output);
+        self::assertSame("The database has no tables. Run: php bin/sync create-schema\n", $errors);
+        self::assertFalse(
+            $this->connect(self::DATABASE)->createSchemaManager()->tablesExist(['people'])
+        );
+    }
+
     public function testExitsWithTwoOnBadArguments(): void
     {
         [$code, , $errors] = $this->sync('import');

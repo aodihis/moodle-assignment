@@ -43,8 +43,8 @@ docker compose run --rm -w /app api php vendor/bin/mago format --check apps pack
 ## Import
 
 `import` reads a CSV and writes its valid rows in one transaction. With `--dry-run` it only says what
-that would do, and changes nothing. Both work before `create-schema` has run, and an import then
-creates the tables. The path is read inside the container, where the repository is `/app` and the
+that would do, and changes nothing. An import needs the tables, so run `create-schema` first; a dry
+run works without them. The path is read inside the container, where the repository is `/app` and the
 working folder is `apps/backend`.
 
 One import writes at a time. A second one says it is waiting, on standard error, then runs.

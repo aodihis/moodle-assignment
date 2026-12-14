@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests;
 
 use App\Db\ImportRepository;
+use App\Db\Migrations;
 use App\Modules\Import\Service;
 
 /** What applying a file stores. */
@@ -86,6 +87,7 @@ final class ImportApplyTest extends ImportTestCase
         $this->write($this->row('ada@example.com'));
         rename($this->path, $older);
         $this->write($this->row('ada@example.com', updated: '2026-02-01', last: 'King'));
+        Migrations::migrate($this->connect(self::DATABASE));
         $repository = new ImportRepository($this->connect(self::DATABASE));
         $runs = [];
 
@@ -112,6 +114,7 @@ final class ImportApplyTest extends ImportTestCase
     /** @return list<string> the action and reason of each row */
     private function apply(string ...$rows): array
     {
+        Migrations::migrate($this->connect(self::DATABASE));
         $this->write(...$rows);
         $service = new Service(new ImportRepository($this->connect(self::DATABASE)));
         $done = $service->apply($this->path, static function (): void {});
