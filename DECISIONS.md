@@ -66,20 +66,20 @@ enrolment. The old enrolment stays, because nothing in the file says which one t
 | Encoding and delimiter | UTF-8 with or without a BOM, comma only; a row that is not UTF-8 is `missing_field` |
 | Header order, missing or extra columns | Match by name in any order; a missing column fails the file; ignore extras |
 | The sample file has a `notes` column that the brief does not list | Accept the file and do not store the column |
-| What `line` counts with blank lines and multi-line quoted values | CSV records, not physical lines; blank lines are ignored |
+| What `line` counts with blank lines and multi-line quoted values | CSV records after the header, not physical lines, so the first data record is 1. Blank lines are ignored and not counted |
 
 ## Import behaviour
 
 | Ambiguity | Resolution |
 | :-- | :-- |
 | Some rows are rejected | Apply the valid rows, in one transaction |
-| Names belong to a person but repeat on every row, and may differ | The newest `source_updated_at` wins, the first row on a tie. Skipped and conflict rows change no names |
+| Names belong to a person but repeat on every row, and may differ | The newest `source_updated_at` wins, the first row on a tie. Conflict rows and every skipped row, `stale_source` and later duplicates included, change no names |
 | Data may change between preview and apply | Apply classifies again and reports what it did |
 | An import starts while another is running | It says so, waits, then runs, so nobody has to guess when to retry |
 | CLI exit codes | 0 done, even with rejected rows; 1 file or database failure; 2 bad arguments |
 | Which rows go in `rejects.csv` | Invalid and conflict rows |
 | Columns of `rejects.csv` | The original columns plus `line` and `reason` |
-| A spreadsheet runs values in `rejects.csv` that start with `=`, `+`, `-` or `@` as formulas | Prefix them with `'` |
+| A spreadsheet runs values in `rejects.csv` that start with `=`, `+`, `-`, `@`, a tab or a carriage return as formulas | Write the values untrimmed, as read from the file, and prefix those with `'` |
 
 ## Scope
 
