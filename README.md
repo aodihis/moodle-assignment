@@ -22,6 +22,9 @@ backend  ──► api-contract ◄── frontend ──► ui
 PHP runs in Docker, so it needs no local PHP or Composer. The TypeScript projects need moon 2.x,
 Node 24 and pnpm 11.
 
+`pnpm install` also turns on a `pre-push` git hook that runs lint, format check and tests. It needs
+Docker running. Pull requests run the same checks.
+
 ```sh
 pnpm install
 moon run frontend:dev

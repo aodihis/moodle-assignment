@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@11.24.0",
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || exit 0"
+  },
   "engines": {
     "node": ">=24"
   },
