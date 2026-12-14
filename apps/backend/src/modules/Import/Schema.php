@@ -6,6 +6,7 @@ namespace App\Modules\Import;
 
 use App\Contract\SchemaValidator;
 use App\Contract\ValidationError;
+use App\Helpers\AucklandTime;
 use DateTimeInterface;
 
 /** Checks a CSV record and builds its row, or names why it is rejected. */
@@ -40,7 +41,7 @@ final readonly class Schema
         }
 
         foreach (['starts_at', 'ends_at', 'source_updated_at'] as $name) {
-            $time = $this->normaliser->utc($fields[$name]);
+            $time = AucklandTime::toUtc($fields[$name]);
 
             if ($time === null) {
                 return 'bad_date';
