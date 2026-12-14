@@ -35,12 +35,12 @@ tasks:
   typecheck:
     command: 'composer typecheck'
     inputs: ['@group(sources)', '@group(tests)', 'composer.lock', 'phpstan.neon']
-  # The contract's PHP lives in a TypeScript project, so backend gates it.
+  # Mago skips bin/sync without an extension, and the contract's PHP lives in a TypeScript project.
   lint:
-    args: ['$workspaceRoot/packages/api-contract/php']
-    inputs: ['/packages/api-contract/php/**/*']
+    args: ['$projectRoot/bin/sync', '$workspaceRoot/packages/api-contract/php']
+    inputs: ['bin/sync', '/packages/api-contract/php/**/*']
   format:
-    args: ['$workspaceRoot/packages/api-contract/php']
+    args: ['$projectRoot/bin/sync', '$workspaceRoot/packages/api-contract/php']
   format-check:
-    args: ['$workspaceRoot/packages/api-contract/php']
-    inputs: ['/packages/api-contract/php/**/*']
+    args: ['$projectRoot/bin/sync', '$workspaceRoot/packages/api-contract/php']
+    inputs: ['bin/sync', '/packages/api-contract/php/**/*']
