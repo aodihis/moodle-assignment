@@ -1,0 +1,13 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'automation'
+language: 'typescript'
+
+tasks:
+  test:
+    command: 'vitest run'
+    options:
+      cache: false
+  typecheck:
+    command: 'tsc --noEmit'
+    inputs: ['**/*.ts', 'tsconfig.json', '/tsconfig.base.json']

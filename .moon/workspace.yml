@@ -5,6 +5,7 @@ versionConstraint: '>=2.0.0'
 projects:
   - 'apps/*'
   - 'packages/*'
+  - 'tests'
 
 vcs:
   defaultBranch: 'main'

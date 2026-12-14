@@ -10,6 +10,7 @@ Monorepo managed by [moon](https://moonrepo.dev).
 | `api-contract` | `packages/api-contract` | JSON Schemas and validators, shared by backend and frontend |
 | `logger` | `packages/logger` | PHP library: PSR-3 logger writing JSON lines |
 | `ui` | `packages/ui` | React components used by the frontend |
+| `tests` | `tests` | Vitest end-to-end and integration tests |
 
 ```
 backend  ──► db, logger
@@ -24,6 +25,7 @@ Node 24 and pnpm 11.
 ```sh
 pnpm install
 moon run frontend:dev
+moon run tests:test
 
 docker compose run --rm api composer install -d /app
 docker compose run --rm api composer install
