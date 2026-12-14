@@ -46,6 +46,9 @@ Only the dry run is built. It reads a CSV, says what importing it would do, and 
 works before `create-schema` has run. The path is read inside the container, where the repository is
 `/app` and the working folder is `apps/backend`.
 
+On a new database, a dry run that starts while `create-schema` is still running can fail with a
+database error. Run it again.
+
 ```sh
 docker compose run --rm api php bin/sync import --file /app/enrolments.csv --dry-run
 docker compose run --rm api php bin/sync import --file /app/enrolments.csv --dry-run --format=json
