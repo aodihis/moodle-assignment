@@ -13,7 +13,7 @@ Each lens is a separate pass over the diff. Report only what the changed code ac
 
 ## Correctness
 
-- Logic that does not match the stated intent, the types, or the documented behavior in `README.md`.
+- Logic that does not match the stated intent, the types, or the product decisions in `docs/product/`.
 - Off-by-one errors, wrong operators, inverted conditions, and unhandled `null`, `undefined`, empty or duplicate values.
 - Async mistakes: missing `await`, unhandled rejections, races between reads and writes, and results used before they resolve.
 - Changed behavior that callers or tests still assume. Search for callers.
@@ -31,12 +31,12 @@ Report a performance finding only when the cost scales with input size or traffi
 
 ## Maintainability
 
-- Violations of the conventions in `README.md`, such as cross-app imports or a dependency missing from `dependsOn` in `moon.yml`.
+- Violations of `docs/rules/` and accepted decisions, such as cross-app imports or a dependency missing from `dependsOn` in `moon.yml`.
 - TypeScript and PHP validators that no longer return the same errors.
 - Code placed in the wrong layer, package or module.
 - Names that mislead, duplicated logic that should share one implementation, and functions that do several unrelated things.
 - Comments that break the repository comment rules: inline comments, comments that narrate changes, or comments that restate the code.
-- Behavior that changed without the matching update in `README.md`.
+- Behavior that changed without the matching update in `docs/`.
 
 ## Reliability and resilience
 

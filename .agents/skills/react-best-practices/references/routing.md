@@ -6,7 +6,7 @@ The frontend uses TanStack Router with file-based routes in `apps/frontend/src/r
 
 - One file per route. The file path defines the URL.
 - A route is created with `createFileRoute("/path")({ ... })`. The string must match the file path, and the generator keeps it in sync.
-- Single-use components stay in the route file. Reused components move to their own file outside `src/routes/`, or to `packages/ui` when generic.
+- Single-use components stay in the route file. Reused components go in `src/modules/<module-name>/components/`, or in `packages/ui` when generic.
 
 ```tsx
 export const Route = createFileRoute("/courses/$courseId")({

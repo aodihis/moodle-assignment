@@ -4,7 +4,7 @@
 
 - Call hooks only at the top level of a component or another hook, never in conditions, loops or nested functions.
 - Name custom hooks `useSomething`.
-- Hooks are reused logic. A hook moves to its own file only when it is reused. A hook used by one route stays in that route file.
+- Hooks are reused logic. A hook moves to `src/modules/<module-name>/hooks/` only when it is reused. A hook used by one route stays in that route file.
 
 ## Writing a custom hook
 

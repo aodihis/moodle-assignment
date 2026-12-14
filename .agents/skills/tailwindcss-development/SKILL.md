@@ -9,7 +9,7 @@ metadata:
 
 # Tailwind CSS Development
 
-The conventions in `README.md` take precedence over anything here. Load `react-best-practices` as well when the change touches a `.tsx` file.
+The rules in `docs/rules/frontend.md` take precedence over anything here. Load `react-best-practices` as well when the change touches a `.tsx` file.
 
 ## Project Setup
 

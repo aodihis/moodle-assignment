@@ -10,7 +10,7 @@ Review the changed code through independent lenses, simplify what can be simplif
 ## Protocol
 
 1. **Scope the diff.** Default to uncommitted changes (`git diff HEAD`). If the tree is clean, use the branch against `main` (`git diff main...HEAD`). If the user names a PR, path or commit range, use that. Review only changed lines and the code they directly touch. Do not review the whole repository.
-2. **Load the rules.** Read the Conventions, Validation contracts and Quality gate sections of `README.md`. A violation of a documented convention is a finding. If the docs and the code disagree, report it and do not pick a side.
+2. **Load the rules.** Read the `docs/rules/` file for each area the diff touches, and check `docs/decision/` before flagging a structural choice. A violation of a rule or accepted decision is a finding. If the docs and the code disagree, report it and do not pick a side.
 3. **Read enough context.** For each changed function, read its callers, callees and tests when the change could affect them. Do not report a problem without having read the code that proves it.
 4. **Review by lens.** Apply each lens in [references/lenses.md](references/lenses.md) as a separate pass: security, correctness, performance, maintainability, reliability and resilience. A lens with nothing to report is stated as clean, not padded.
 5. **Simplify.** Run the simplification pass in [references/lenses.md](references/lenses.md): reuse, dead code, needless abstraction, redundant state, and efficiency. Simplifications are behavior-preserving. Report them separately from defects.
@@ -23,7 +23,7 @@ Review the changed code through independent lenses, simplify what can be simplif
 ## Scope discipline
 
 - Fix only what a finding names. Do not refactor neighbouring code.
-- Do not add a dependency, edit generated files, or change lint rules or documented conventions to make a fix pass.
+- Do not add a dependency, edit generated files, or change lint rules or docs rules to make a fix pass.
 - A fix that changes behavior beyond the finding, a public interface, or a database schema needs the user's approval first.
 - Do not commit or push unless asked.
 
@@ -53,7 +53,7 @@ Anything that could not be checked, such as code paths not covered by tests.
 Severity is one of:
 
 - **Critical:** exploitable vulnerability, data loss or corruption, or a crash on a main path.
-- **High:** wrong results on a realistic input, or a violated documented convention.
+- **High:** wrong results on a realistic input, or a violated rule or accepted decision.
 - **Medium:** a defect on an uncommon path, or a measurable performance or resilience problem.
 - **Low:** minor maintainability or style issues that the lint rules do not already catch.
 

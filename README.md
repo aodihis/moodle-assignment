@@ -30,47 +30,13 @@ moon run backend:install backend:test
 moon run :lint :format-check :typecheck --query "language=php"
 ```
 
-## Conventions
+## Docs
 
-- Apps are deployed, packages are imported. Apps never import each other.
-- Declare project dependencies in `dependsOn` in `moon.yml`.
-- Task names are the same everywhere: `dev`, `build`, `test`, `lint`, `format`, `typecheck`.
-- Give tasks `inputs` and `outputs` so caching is correct.
-- PHP and Composer commands run inside the PHP 8.4 container.
-- `.env` is never committed; commit `.env.example`.
-
-## Quality gate
-
-Every TypeScript project shares `.oxlintrc.json` (oxlint, with the custom rules in `tooling/oxlint`) and `.oxfmtrc.json` (oxfmt) at the root, and inherits
-`lint`, `format` and `format-check` from `.moon/tasks/typescript.yml`. Generated files are excluded.
+Read [docs/rules](docs/rules) before changing code. Decisions are in [docs/decision](docs/decision)
+(engineering) and [docs/product](docs/product) (product). See [docs](docs/README.md).
 
 ```sh
-moon run :lint :format-check :typecheck --query "language=typescript"
-```
-
-PHP projects share `mago.toml` (with the custom rules in `tooling/mago`) and inherit the same three
-tasks from `.moon/tasks/php.yml`. PHPStan is the backend's `typecheck`.
-
-```sh
-composer install   # at the root, installs Mago
-moon run :lint :format-check :typecheck   # both languages
-```
-
-## Coding style
-
-PHP:
-
-- PSR-12, applied by the formatter.
-- `declare(strict_types=1)` in every file.
-- No global state: no `global`, `static` variables or static properties.
-
-TypeScript:
-
-- Strict mode on. Every `tsconfig.json` extends `tsconfig.base.json`.
-- No `any` without a reason on the line above it:
-
-```ts
-// oxlint-disable-next-line typescript/no-explicit-any -- the library types this callback as any
+moon run :lint :format-check :typecheck   # must pass before committing
 ```
 
 ## Validation contracts

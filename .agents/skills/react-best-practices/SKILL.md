@@ -5,7 +5,7 @@ description: MUST be used for React tasks in this repository. Covers function co
 
 # React Best Practices Workflow
 
-Use this skill as an instruction set. Follow the workflow in order unless the user explicitly asks for a different order. The conventions in `README.md` and the lint rules in `.oxlintrc.json` take precedence over anything here.
+Use this skill as an instruction set. Follow the workflow in order unless the user explicitly asks for a different order. The rules in `docs/rules/frontend.md` and the lint rules in `.oxlintrc.json` take precedence over anything here.
 
 ## Core Principles
 
@@ -18,7 +18,7 @@ Use this skill as an instruction set. Follow the workflow in order unless the us
 ## 1) Confirm the context before coding (required)
 
 - Stack: React 19, function components, TypeScript, TanStack Router with file-based routes, Tailwind CSS 4, shared components in `@app/ui`, validation through `@app/api-contract`.
-- Read the Conventions and Validation contracts sections of `README.md`.
+- Read `docs/rules/frontend.md`, and the Validation contracts section of `README.md`.
 - Do not use class components, and do not use legacy APIs that React 19 has replaced.
 
 ### 1.1 Must-read core references (required)
@@ -43,7 +43,7 @@ For a non-trivial feature or structural refactor, sketch the responsibilities, t
 - Identify the distinct UI responsibilities, stateful workflows and data sources in the feature. Decide which component owns each piece of state.
 - Judge cohesion by behavior that changes together or maintains a shared invariant. Sharing a page, reading the same data, or having a single consumer does not by itself justify one component.
 - Route files compose features and coordinate page behavior. Apply the same review inside feature components: moving a whole feature into a child component or a `useFeature()` hook is not decomposition.
-- Single-use code stays in the route file. Move it to its own file in `apps/frontend/src` only when it is reused, and to `packages/ui` only when it is generic and app-agnostic.
+- Single-use code stays in the route file. Move it to `src/modules/<module-name>/` only when it is reused, and to `packages/ui` only when it is generic and app-agnostic.
 
 ## 2) Apply the essentials (required)
 
