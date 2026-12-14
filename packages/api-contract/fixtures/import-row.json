@@ -1,0 +1,44 @@
+[
+  {
+    "name": "accepts a normalised import row",
+    "schema": "imports/row",
+    "data": {
+      "email": "ada@example.com",
+      "first_name": "Ada",
+      "last_name": "Lovelace",
+      "course_code": "MATH101",
+      "role": "student",
+      "starts_at": "2026-02-01T09:00",
+      "ends_at": "2026-06-30T17:00:00",
+      "status": "active",
+      "source_updated_at": "2026-01-15T10:30:00"
+    },
+    "errors": []
+  },
+  {
+    "name": "reports every bad import row value",
+    "schema": "imports/row",
+    "data": {
+      "email": "nope",
+      "first_name": "",
+      "last_name": "Lovelace",
+      "course_code": "MATH101",
+      "role": "admin",
+      "starts_at": "2026-02-01T09:00+13:00",
+      "ends_at": "2026-06-30",
+      "status": "active",
+      "source_updated_at": "2026-01-15T10:30:00"
+    },
+    "errors": [
+      { "path": "/email", "keyword": "format", "message": "Must be a valid email." },
+      { "path": "/ends_at", "keyword": "pattern", "message": "Has an invalid format." },
+      {
+        "path": "/first_name",
+        "keyword": "minLength",
+        "message": "Must be at least 1 characters."
+      },
+      { "path": "/role", "keyword": "enum", "message": "Must be one of the allowed values." },
+      { "path": "/starts_at", "keyword": "pattern", "message": "Has an invalid format." }
+    ]
+  }
+]

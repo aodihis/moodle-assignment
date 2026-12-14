@@ -66,6 +66,12 @@ enrolment. The old enrolment stays, because nothing in the file says which one t
 | Encoding and delimiter | UTF-8 with or without a BOM, comma only; a row that is not UTF-8 is `missing_field` |
 | Header order, missing or extra columns | Match by name in any order; a missing column fails the file; ignore extras |
 | The sample file has a `notes` column that the brief does not list | Accept the file and do not store the column |
+| What a malformed row is | Too few or too many fields, or a NUL byte, is `missing_field` |
+| A quote that never closes, or closes mid-value, swallows the rows after it | The whole file fails, because the rows cannot be told apart |
+| A record can be as large as the whole file | A record over 1 MB fails the file |
+| A course code has no length limit, but the database key does | Over 100 characters is `missing_field` |
+| A required column appears twice | The file fails rather than guessing which one to read |
+| Years such as `0000` fit the date format but not the database | A year before 1000 is `bad_date` |
 | What `line` counts with blank lines and multi-line quoted values | CSV records, not physical lines; blank lines are ignored |
 
 ## Import behaviour
@@ -79,7 +85,7 @@ enrolment. The old enrolment stays, because nothing in the file says which one t
 | CLI exit codes | 0 done, even with rejected rows; 1 file or database failure; 2 bad arguments |
 | Which rows go in `rejects.csv` | Invalid and conflict rows |
 | Columns of `rejects.csv` | The original columns plus `line` and `reason` |
-| A spreadsheet runs values in `rejects.csv` that start with `=`, `+`, `-` or `@` as formulas | Prefix them with `'` |
+| A spreadsheet runs values in `rejects.csv` that start with `=`, `+`, `-`, `@`, a tab or a carriage return as formulas | Prefix them with `'` |
 
 ## Scope
 
