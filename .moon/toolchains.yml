@@ -1,0 +1,11 @@
+$schema: 'https://moonrepo.dev/schemas/toolchains.json'
+
+# PHP has no moon toolchain: PHP tasks are system commands run in the PHP 8.4 container.
+javascript:
+  packageManager: 'pnpm'
+
+node:
+  version: '24.20.0'
+
+pnpm:
+  version: '11.24.0'
