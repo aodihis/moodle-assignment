@@ -5,7 +5,8 @@ stack: 'backend'
 language: 'php'
 
 dependsOn:
-  - 'database'
+  - 'db'
+  - 'logger'
   - 'api-contract'
 
 # Run these inside a PHP 8.4 environment (the Docker container), not an older or newer PHP.
@@ -15,6 +16,8 @@ fileGroups:
     - '/packages/api-contract/php/**/*'
     - '/packages/api-contract/schemas/**/*'
     - '/packages/api-contract/messages.json'
+    - '/packages/db/src/**/*'
+    - '/packages/logger/src/**/*'
   tests:
     - 'tests/**/*'
     - '/packages/api-contract/fixtures/**/*'

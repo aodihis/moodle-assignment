@@ -4,3 +4,5 @@ parameters:
         - src
         - tests
         - ../../packages/api-contract/php
+        - ../../packages/db/src
+        - ../../packages/logger/src

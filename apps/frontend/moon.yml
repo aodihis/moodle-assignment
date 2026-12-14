@@ -6,6 +6,7 @@ language: 'typescript'
 
 dependsOn:
   - 'api-contract'
+  - 'ui'
 
 fileGroups:
   sources:
@@ -16,6 +17,7 @@ fileGroups:
     - '/packages/api-contract/src/**/*'
     - '/packages/api-contract/schemas/**/*'
     - '/packages/api-contract/messages.json'
+    - '/packages/ui/src/**/*'
 
 tasks:
   dev:

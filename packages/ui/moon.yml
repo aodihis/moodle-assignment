@@ -1,0 +1,10 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'library'
+stack: 'frontend'
+language: 'typescript'
+
+tasks:
+  typecheck:
+    command: 'tsc --noEmit'
+    inputs: ['src/**/*', 'tsconfig.json']

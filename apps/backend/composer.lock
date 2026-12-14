@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0b345d898aad94c98e042402bba291cb",
+    "content-hash": "b1cc7d03c2706dbed270883cb52e2bc8",
     "packages": [
         {
             "name": "app/api-contract",
@@ -28,6 +28,59 @@
                 "proprietary"
             ],
             "description": "Shared JSON Schema contracts and PHP validator",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "app/db",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../packages/db",
+                "reference": "69a8934a8ae031adebe6d833f8e5eb3c7563fb0f"
+            },
+            "require": {
+                "ext-pdo": "*",
+                "ext-pdo_pgsql": "*",
+                "php": "~8.4.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "App\\Db\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "PostgreSQL connection, repositories and migrations",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "app/logger",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "../../packages/logger",
+                "reference": "19d685ff1600cd9410f19a09f076e0cb02f093cd"
+            },
+            "require": {
+                "php": "~8.4.0",
+                "psr/log": "^3.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "App\\Logger\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "PSR-3 logger that writes JSON lines",
             "transport-options": {
                 "relative": true
             }
@@ -221,6 +274,56 @@
                 "source": "https://github.com/opis/uri/tree/1.2.0"
             },
             "time": "2026-11-24T20:01:02+00:00"
+        },
+        {
+            "name": "psr/log",
+            "version": "3.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/log.git",
+                "reference": "f16e1d5863e37f8d8c2a01719f5b34baa2b714d3"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/log/zipball/f16e1d5863e37f8d8c2a01719f5b34baa2b714d3",
+                "reference": "f16e1d5863e37f8d8c2a01719f5b34baa2b714d3",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.0.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "3.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Log\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for logging libraries",
+            "homepage": "https://github.com/php-fig/log",
+            "keywords": [
+                "log",
+                "psr",
+                "psr-3"
+            ],
+            "support": {
+                "source": "https://github.com/php-fig/log/tree/3.0.2"
+            },
+            "time": "2024-09-11T13:17:53+00:00"
         }
     ],
     "packages-dev": [
@@ -1657,56 +1760,6 @@
                 "source": "https://github.com/php-fig/event-dispatcher/tree/1.0.0"
             },
             "time": "2019-01-08T18:20:26+00:00"
-        },
-        {
-            "name": "psr/log",
-            "version": "3.0.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/php-fig/log.git",
-                "reference": "f16e1d5863e37f8d8c2a01719f5b34baa2b714d3"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/php-fig/log/zipball/f16e1d5863e37f8d8c2a01719f5b34baa2b714d3",
-                "reference": "f16e1d5863e37f8d8c2a01719f5b34baa2b714d3",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=8.0.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-master": "3.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Psr\\Log\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "PHP-FIG",
-                    "homepage": "https://www.php-fig.org/"
-                }
-            ],
-            "description": "Common interface for logging libraries",
-            "homepage": "https://github.com/php-fig/log",
-            "keywords": [
-                "log",
-                "psr",
-                "psr-3"
-            ],
-            "support": {
-                "source": "https://github.com/php-fig/log/tree/3.0.2"
-            },
-            "time": "2024-09-11T13:17:53+00:00"
         },
         {
             "name": "react/cache",
@@ -4988,7 +5041,9 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "app/api-contract": 20
+        "app/api-contract": 20,
+        "app/db": 20,
+        "app/logger": 20
     },
     "prefer-stable": false,
     "prefer-lowest": false,
