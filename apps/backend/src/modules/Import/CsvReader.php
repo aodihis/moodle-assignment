@@ -63,7 +63,14 @@ final class CsvReader
         $missing = array_diff(self::COLUMNS, $names);
 
         if ($missing !== []) {
-            throw new Refusal('invalid_file', 'Missing columns: ' . implode(', ', $missing));
+            $hint = count($names) === 1 && str_contains($names[0], ';')
+                ? '. Only commas separate columns; this file uses semicolons.'
+                : '';
+
+            throw new Refusal(
+                'invalid_file',
+                'Missing columns: ' . implode(', ', $missing) . $hint
+            );
         }
 
         $repeated = array_intersect(self::COLUMNS, array_diff_assoc($names, array_unique($names)));
