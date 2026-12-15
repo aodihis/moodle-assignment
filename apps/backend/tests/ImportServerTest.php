@@ -171,7 +171,8 @@ final class ImportServerTest extends ApiTestCase
     }
 
     /**
-     * Sends applies while this test holds the import lock, and lets go once all are waiting.
+     * Sends applies while this test holds the import lock, and lets go once all are waiting. Each is
+     * waiting before the next is sent, so that no worker can accept two of them.
      *
      * @return list<array{int, string}> the answer to each
      */
@@ -192,9 +193,8 @@ final class ImportServerTest extends ApiTestCase
 
             for ($sent = 0; $sent < $times; $sent++) {
                 $sockets[] = $this->request("POST /api/imports/{$id}/apply?revision=1");
+                $this->awaitLockWait($watcher, $sent + 1);
             }
-
-            $this->awaitLockWait($watcher, $times);
         });
 
         return array_map($this->answer(...), $sockets);
