@@ -64,7 +64,10 @@ final class ImportServerTest extends ApiTestCase
 
         $repository->transaction(function () use ($repository, $watcher, $socket, $id): void {
             $repository->lock(static function (): void {});
-            fwrite($socket, "POST /api/imports/{$id}/apply HTTP/1.0\r\nContent-Length: 0\r\n\r\n");
+            fwrite(
+                $socket,
+                "POST /api/imports/{$id}/apply?revision=1 HTTP/1.0\r\nContent-Length: 0\r\n\r\n"
+            );
             $this->awaitLockWait($watcher);
         });
 

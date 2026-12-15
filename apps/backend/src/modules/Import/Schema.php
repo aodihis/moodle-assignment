@@ -53,6 +53,21 @@ final readonly class Schema
     /**
      * @param array<array-key, mixed> $query
      *
+     * @return int the revision of the preview that was reviewed
+     *
+     * @throws ValidationException
+     */
+    public function applyQuery(array $query): int
+    {
+        $this->validator->assertValid('imports/apply.request', (object) $query);
+
+        /** @var array{revision: string} $query */
+        return (int) $query['revision'];
+    }
+
+    /**
+     * @param array<array-key, mixed> $query
+     *
      * @return array{array<string, string>, int} the filter and the page number
      *
      * @throws ValidationException

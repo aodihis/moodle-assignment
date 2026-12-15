@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Tests;
 
 use App\Db\ImportRepository;
+use App\Db\PreviewRepository;
 use App\Db\Migrations;
+use Doctrine\DBAL\Exception\DriverException;
 
 /** What applying a file stores. */
 final class ImportApplyTest extends ImportTestCase
@@ -109,6 +111,25 @@ final class ImportApplyTest extends ImportTestCase
         unlink($older);
         self::assertSame(['ada@example.com King'], $this->people());
         self::assertSame(['ada@example.com MATH student 2026-01-31 11:00'], $this->enrolments());
+    }
+
+    public function testKeepsOtherWritersOutUntilAnImportHasWritten(): void
+    {
+        $this->apply($this->row('ada@example.com'));
+        $connection = $this->connect(self::DATABASE);
+        $repository = new ImportRepository($connection);
+        $previews = new PreviewRepository($connection);
+        $other = $this->connect(self::DATABASE);
+        $other->executeStatement("SET lock_timeout = '100ms'");
+
+        $repository->transaction(function () use ($repository, $previews, $other): void {
+            $repository->createStaging();
+            $previews->restage('00000000-0000-0000-0000-000000000000');
+
+            $this->expectException(DriverException::class);
+            $this->expectExceptionMessage('lock timeout');
+            $other->executeStatement("UPDATE enrolments SET status = 'suspended'");
+        });
     }
 
     /** @return list<mixed> */

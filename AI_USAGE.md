@@ -15,3 +15,13 @@ path, so `import --file --format=json --dry-run` reported an unreadable file and
 own long transaction, so a dry run started during the first import on a new database failed with a
 unique violation once the import committed. `create-schema` could fail the same way. AI code reviews
 found both, and `Migrations::migrate` now takes an advisory lock.
+
+**Apply without a preview revision.** The AI proposed re-classifying at apply and comparing with the
+saved preview, and said this needed no versioning. But a changed result replaces the saved preview,
+so a second click compared new with new and wrote changes nobody had reviewed. An AI code review
+found it, a test reproduced it, and apply now names the preview revision that was reviewed.
+
+**Other writers during apply.** The first AI-written web apply held back only other imports, so a
+direct database edit between the comparison and the write could be overwritten. An AI code review
+found it. The first fix locked `people` and `enrolments` for CLI imports too, while they were still
+reading the file; a second AI review caught that, and only the web apply locks them now.

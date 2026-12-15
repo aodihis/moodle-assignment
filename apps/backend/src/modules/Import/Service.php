@@ -66,7 +66,7 @@ final readonly class Service
     /**
      * Keeps a file's rows, and what each would do, without importing them.
      *
-     * @return array{id: string, rows: int, counts: list<array{action: string, reason: string, count: int}>}
+     * @return array{id: string, revision: int, rows: int, counts: list<array{action: string, reason: string, count: int}>}
      *
      * @throws Refusal
      * @throws RuntimeException when the file cannot be read as a whole
@@ -79,45 +79,79 @@ final readonly class Service
             $path
         )));
 
-        return ['id' => $id, ...$this->summary($id)];
+        return ['id' => $id, 'revision' => $this->header($id)['revision'], ...$this->summary($id)];
     }
 
     /**
-     * Imports a previewed file. It is classified again, because data may have changed since.
+     * Imports a previewed file, if what it would do is what the caller last reviewed. Otherwise
+     * nothing is imported, and the preview holds what it would do now. That is refused only after the
+     * transaction, so that the new preview is kept.
      *
-     * @param Closure(): void $waiting called when another import has to finish first
+     * @param int             $revision the preview's revision that was reviewed
+     * @param Closure(): void $waiting  called when another import has to finish first
      *
-     * @return array{rows: int, counts: list<array{action: string, reason: string, count: int}>} what
-     *                                                                                          was done
+     * @return array{rows: int, counts: list<array{action: string, reason: string, count: int}>}
      *
      * @throws Refusal
      */
-    public function applyPreview(string $id, Closure $waiting): array
+    public function applyPreview(string $id, int $revision, Closure $waiting): array
     {
         $this->header($id);
 
-        return $this->repository->transaction(function () use ($id, $waiting): array {
+        $done = $this->repository->transaction(function () use ($id, $revision, $waiting): array {
             $this->repository->lock($waiting);
-            $this->repository->createStaging();
-            $this->previews->restage($id);
-            $this->repository->classify();
-            $this->previews->record($id);
-            $this->repository->save();
+            $import = $this->header($id);
 
-            return $this->summary($id);
+            if ($import['applied']) {
+                throw new Refusal('already_applied', 'This import has already been applied.');
+            }
+
+            $current = $import['revision'];
+            $revised = 0;
+
+            if ($revision === $current) {
+                $this->repository->createStaging();
+                $this->previews->restage($id);
+                $this->repository->classify();
+                $revised = $this->previews->record($id);
+                $current = $this->header($id)['revision'];
+            }
+
+            $applied = $revision === $current;
+
+            if ($applied) {
+                $this->repository->save();
+                $this->previews->markApplied($id);
+            }
+
+            return [
+                'applied' => $applied,
+                'change' => ['revised' => $revised, 'revision' => $current],
+                'summary' => $this->summary($id)
+            ];
         });
+
+        if (!$done['applied']) {
+            throw new Refusal(
+                'data_changed',
+                'The data changed since the preview. Review it again, then apply.',
+                [...$done['change'], ...$done['summary']]
+            );
+        }
+
+        return $done['summary'];
     }
 
     /**
      * @param array<string, string> $filter column to value, of `action` and `reason`
      *
-     * @return array{columns: list<string>, rows: list<array<string, mixed>>, page: int, total: int}
+     * @return array{revision: int, columns: list<string>, rows: list<array<string, mixed>>, page: int, total: int}
      *
      * @throws Refusal
      */
     public function rows(string $id, array $filter, int $page): array
     {
-        $columns = $this->header($id);
+        ['columns' => $columns, 'revision' => $revision] = $this->header($id);
 
         [$total, $rows] = $this->previews->rows(
             $id,
@@ -126,7 +160,13 @@ final readonly class Service
             ($page - 1) * self::PAGE_ROWS
         );
 
-        return ['columns' => $columns, 'rows' => $rows, 'page' => $page, 'total' => $total];
+        return [
+            'revision' => $revision,
+            'columns' => $columns,
+            'rows' => $rows,
+            'page' => $page,
+            'total' => $total
+        ];
     }
 
     /**
@@ -139,7 +179,7 @@ final readonly class Service
      */
     public function rejects(string $id): array
     {
-        return [$this->header($id), $this->previews->rejects($id)];
+        return [$this->header($id)['columns'], $this->previews->rejects($id)];
     }
 
     /** @throws Refusal */
@@ -154,7 +194,7 @@ final readonly class Service
     }
 
     /**
-     * @return list<string> the columns of the file an import was made from
+     * @return array{columns: list<string>, applied: bool, revision: int}
      *
      * @throws Refusal
      */
@@ -163,10 +203,7 @@ final readonly class Service
         $this->requireTables();
 
         return (
-            $this->previews->header($id) ?? throw new Refusal(
-                'not_found',
-                'There is no such import.'
-            )
+            $this->previews->find($id) ?? throw new Refusal('not_found', 'There is no such import.')
         );
     }
 

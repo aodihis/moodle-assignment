@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/imports/changed.schema.json",
+  "title": "ImportDataChanged",
+  "description": "Nothing was applied, because the preview is not the one that was reviewed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["revision", "error", "revised", "rows", "counts"],
+  "properties": {
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "details"],
+      "properties": {
+        "code": {
+          "const": "data_changed"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "revised": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "counts": {
+      "$ref": "../common/import-counts.schema.json"
+    }
+  }
+}

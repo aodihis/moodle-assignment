@@ -5,8 +5,12 @@
   "description": "An uploaded file, and what applying it would do.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "rows", "counts"],
+  "required": ["revision", "id", "rows", "counts"],
   "properties": {
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
     "id": {
       "$ref": "../common/uuid.schema.json"
     },

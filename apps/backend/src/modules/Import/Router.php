@@ -28,6 +28,8 @@ final readonly class Router
     ];
     private const array STATUSES = [
         'not_found' => 404,
+        'already_applied' => 409,
+        'data_changed' => 409,
         'file_too_large' => 413,
         'invalid_file' => 422,
         'tables_missing' => 503
@@ -69,7 +71,7 @@ final readonly class Router
             return match ($action) {
                 'upload' => $this->upload($files),
                 'rows' => $this->rows($id, $query),
-                'apply' => $this->apply($id),
+                'apply' => $this->apply($id, $query),
                 default => $this->rejects($id)
             };
         } catch (ValidationException $exception) {
@@ -83,7 +85,8 @@ final readonly class Router
             return $this->error(
                 self::STATUSES[$refusal->reason],
                 $refusal->reason,
-                $refusal->getMessage()
+                $refusal->getMessage(),
+                beside: $refusal->data
             );
         } catch (Throwable $exception) {
             $this->logger->error('Request failed', ['error' => $exception->getMessage()]);
@@ -120,12 +123,19 @@ final readonly class Router
         return $this->json(200, $this->service->rows($id, $filter, $page));
     }
 
-    /** @return Response */
-    private function apply(string $id): array
+    /**
+     * @param array<array-key, mixed> $query
+     *
+     * @return Response
+     */
+    private function apply(string $id, array $query): array
     {
+        $revision = $this->schema->applyQuery($query);
         $waited = false;
 
-        $done = $this->service->applyPreview($id, static function () use (&$waited): void {
+        $done = $this->service->applyPreview($id, $revision, static function () use (
+            &$waited
+        ): void {
             $waited = true;
         });
 
@@ -153,13 +163,20 @@ final readonly class Router
 
     /**
      * @param list<ValidationError> $details
+     * @param array<string, mixed>  $beside  further fields of the body
      *
      * @return Response
      */
-    private function error(int $status, string $code, string $message, array $details = []): array
-    {
+    private function error(
+        int $status,
+        string $code,
+        string $message,
+        array $details = [],
+        array $beside = []
+    ): array {
         return $this->json($status, [
-            'error' => ['code' => $code, 'message' => $message, 'details' => $details]
+            'error' => ['code' => $code, 'message' => $message, 'details' => $details],
+            ...$beside
         ]);
     }
 

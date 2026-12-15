@@ -18,6 +18,8 @@
             "not_found",
             "method_not_allowed",
             "invalid_file",
+            "already_applied",
+            "data_changed",
             "file_too_large",
             "tables_missing",
             "internal_error"

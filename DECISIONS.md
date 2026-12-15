@@ -85,14 +85,14 @@ enrolment. The old enrolment stays, because nothing in the file says which one t
 | A new name changes a person, but the output has one line per row | Only the row the name comes from is an `update`; the person's other unchanged rows stay `unchanged` |
 | A newer stored name, from another course | It is kept, and does not make a row an `update` |
 | Names belong to a person but repeat on every row, and may differ | The newest `source_updated_at` wins, the first row on a tie. Conflict rows and every skipped row, `stale_source` and later duplicates included, change no names |
-| Data may change between preview and apply | Apply classifies again and reports what it did |
+| Data may change between preview and apply | The web apply classifies again. If a row's action, reason or old and new values differ from the preview, nothing is written and the new preview is shown for review. The CLI has no preview to differ from. See [decision 0009](docs/decision/0009-apply-only-what-was-previewed.md) |
 | An import runs before `create-schema` | It fails and says to run it, so tables are only created on purpose. A dry run still works, as on an empty database |
 | An import starts while another is running | It says so, waits, then runs, so nobody has to guess when to retry |
 | Nothing says whether an import runs in the request or in the background | In the request, with no queue. A job queue is the next step if large files prove too slow |
 | CLI exit codes | 0 done, even with rejected rows; 1 file or database failure; 2 bad arguments |
 | What the web keeps between preview and apply | The rows, in PostgreSQL, under a random import id. Nothing deletes them yet |
 | Which old and new values a preview shows | Only those the import would overwrite, with times in Auckland |
-| The same preview is applied twice | Allowed, and classified again, so the second time changes nothing |
+| The same preview is applied twice | Refused, so a repeated click is not mistaken for changed data |
 | Which rows go in `rejects.csv` | Invalid and conflict rows |
 | Columns of `rejects.csv` | `line` and `reason`, then the original columns, so they line up on a row with too many or too few fields |
 | A spreadsheet runs values in `rejects.csv` that start with `=`, `+`, `-`, `@`, a tab or a carriage return as formulas | Write the values untrimmed, as read from the file, and prefix those with `'` |

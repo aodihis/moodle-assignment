@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /** What the API will not do, and how it says so. */
 final class ImportApiRefusalTest extends ApiTestCase
 {
-    /** @return iterable<string, array{string, string, int, string}> */
+    /** @return iterable<string, array{0: string, 1: string, 2: int, 3: string, 4?: array<string, string>}> */
     public static function refusals(): iterable
     {
         $id = self::UNKNOWN;
@@ -17,17 +17,35 @@ final class ImportApiRefusalTest extends ApiTestCase
         yield 'no such address' => ['GET', '/api/nothing', 404, 'not_found'];
         yield 'not an id' => ['GET', '/api/imports/1/rows', 404, 'not_found'];
         yield 'rows of no import' => ['GET', "/api/imports/{$id}/rows", 404, 'not_found'];
-        yield 'applying no import' => ['POST', "/api/imports/{$id}/apply", 404, 'not_found'];
+        yield 'applying no import' => [
+            'POST',
+            "/api/imports/{$id}/apply",
+            404,
+            'not_found',
+            ['revision' => '1']
+        ];
+        yield 'applying without a revision' => [
+            'POST',
+            "/api/imports/{$id}/apply",
+            422,
+            'validation_failed'
+        ];
         yield 'rejects of no import' => ['GET', "/api/imports/{$id}/rejects.csv", 404, 'not_found'];
         yield 'wrong method' => ['GET', '/api/imports', 405, 'method_not_allowed'];
     }
 
+    /** @param array<string, string> $query */
     #[DataProvider('refusals')]
-    public function testRefuses(string $method, string $path, int $status, string $code): void
-    {
+    public function testRefuses(
+        string $method,
+        string $path,
+        int $status,
+        string $code,
+        array $query = []
+    ): void {
         $this->migrate();
 
-        $this->assertError($status, $code, $this->send($method, $path));
+        $this->assertError($status, $code, $this->send($method, $path, $query));
     }
 
     public function testRefusesABadQuery(): void
@@ -100,14 +118,5 @@ final class ImportApiRefusalTest extends ApiTestCase
         $response = $this->send('POST', '/api/imports', files: $unsaved);
 
         $this->assertError(500, 'internal_error', $response);
-    }
-
-    /** @param array{int, array<string, string>, string} $response */
-    private function assertError(int $status, string $code, array $response): void
-    {
-        self::assertSame(
-            $code,
-            $this->checked($status, 'errors/error-response', $response)->error->code
-        );
     }
 }

@@ -90,19 +90,44 @@ final readonly class PreviewRepository
         return $id;
     }
 
-    /** Replaces what the rows of an import would do with what classification says now. */
-    public function record(string $id): void
+    /**
+     * Replaces what the rows of an import would do with what classification says now.
+     *
+     * @return int how many rows would now do something else; any makes a new revision
+     */
+    public function record(string $id): int
     {
-        $this->connection->executeStatement('UPDATE import_rows r SET action = c.action, reason = c.reason, changes = '
-        . self::CHANGES
-        . ' FROM '
-        . self::STORED
-        . ' WHERE r.import_id = ? AND r.line = s.line', [$id]);
+        $revised = (int) $this->connection->executeStatement(
+            'UPDATE import_rows r SET action = n.action, reason = n.reason, changes = n.changes
+            FROM (SELECT s.line, c.action, c.reason, '
+            . self::CHANGES
+            . ' AS changes FROM '
+            . self::STORED
+            . ') n
+            WHERE r.import_id = ? AND r.line = n.line
+                AND (r.action, r.reason, r.changes) IS DISTINCT FROM (n.action, n.reason, n.changes)',
+            [$id]
+        );
+
+        if ($revised > 0) {
+            $this->connection->executeStatement('UPDATE imports SET revision = revision + 1 WHERE id = ?', [
+                $id
+            ]);
+        }
+
+        return $revised;
     }
 
-    /** Stages the rows of an import again, as they were first read. */
+    /**
+     * Stages the rows of an import again, as they were first read.
+     *
+     * No one else can write people or enrolments until the transaction ends.
+     */
     public function restage(string $id): void
     {
+        $this->connection->executeStatement(
+            'LOCK TABLE people, enrolments IN SHARE ROW EXCLUSIVE MODE'
+        );
         $this->connection->executeStatement('INSERT INTO staged (line, reason, email, first_name, last_name, course_code, role,
                 starts_at, ends_at, status, source_updated_at)
             SELECT line, rejection, email, first_name, last_name, course_code, role, starts_at,
@@ -111,12 +136,26 @@ final readonly class PreviewRepository
             WHERE import_id = ?', [$id]);
     }
 
-    /** @return list<string>|null null when there is no such import */
-    public function header(string $id): ?array
+    /** @return array{columns: list<string>, applied: bool, revision: int}|null null when unknown */
+    public function find(string $id): ?array
     {
-        $header = $this->connection->fetchOne('SELECT header FROM imports WHERE id = ?', [$id]);
+        /** @var array{columns: string, applied: bool, revision: int}|false $import */
+        $import = $this->connection->fetchAssociative(
+            'SELECT header AS columns, applied_at IS NOT NULL AS applied, revision
+            FROM imports WHERE id = ?',
+            [$id]
+        );
 
-        return is_string($header) ? $this->decode($header) : null;
+        return (
+            $import === false ? null : [...$import, 'columns' => $this->decode($import['columns'])]
+        );
+    }
+
+    public function markApplied(string $id): void
+    {
+        $this->connection->executeStatement('UPDATE imports SET applied_at = now() WHERE id = ?', [
+            $id
+        ]);
     }
 
     /** @return list<array{action: string, reason: string, count: int}> */
@@ -176,20 +215,12 @@ final readonly class PreviewRepository
             WHERE import_id = ? AND (rejection IS NOT NULL OR action = 'conflict')
             ORDER BY line", [$id]);
 
-        return $this->decoded($result->iterateAssociative());
-    }
-
-    /**
-     * @param iterable<mixed> $rows
-     *
-     * @return Generator<int, array{line: int, reason: string, cells: list<string>}>
-     */
-    private function decoded(iterable $rows): Generator
-    {
-        /** @var iterable<array{line: int, reason: string, cells: string}> $rows */
-        foreach ($rows as $row) {
-            yield [...$row, 'cells' => $this->decode($row['cells'])];
-        }
+        return (function () use ($result): Generator {
+            /** @var array{line: int, reason: string, cells: string} $row */
+            foreach ($result->iterateAssociative() as $row) {
+                yield [...$row, 'cells' => $this->decode($row['cells'])];
+            }
+        })();
     }
 
     /** @return list<string> */

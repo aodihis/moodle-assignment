@@ -10,13 +10,15 @@ import schema7 from '../../schemas/common/uuid.schema.json' with { type: 'json' 
 import schema8 from '../../schemas/errors/error-response.schema.json' with { type: 'json' };
 import schema9 from '../../schemas/examples/create-example.request.schema.json' with { type: 'json' };
 import schema10 from '../../schemas/examples/example.schema.json' with { type: 'json' };
-import schema11 from '../../schemas/imports/preview.schema.json' with { type: 'json' };
-import schema12 from '../../schemas/imports/result.schema.json' with { type: 'json' };
-import schema13 from '../../schemas/imports/row.schema.json' with { type: 'json' };
-import schema14 from '../../schemas/imports/rows.request.schema.json' with { type: 'json' };
-import schema15 from '../../schemas/imports/rows.schema.json' with { type: 'json' };
+import schema11 from '../../schemas/imports/apply.request.schema.json' with { type: 'json' };
+import schema12 from '../../schemas/imports/changed.schema.json' with { type: 'json' };
+import schema13 from '../../schemas/imports/preview.schema.json' with { type: 'json' };
+import schema14 from '../../schemas/imports/result.schema.json' with { type: 'json' };
+import schema15 from '../../schemas/imports/row.schema.json' with { type: 'json' };
+import schema16 from '../../schemas/imports/rows.request.schema.json' with { type: 'json' };
+import schema17 from '../../schemas/imports/rows.schema.json' with { type: 'json' };
 
-export const schemas = [schema0, schema1, schema2, schema3, schema4, schema5, schema6, schema7, schema8, schema9, schema10, schema11, schema12, schema13, schema14, schema15];
+export const schemas = [schema0, schema1, schema2, schema3, schema4, schema5, schema6, schema7, schema8, schema9, schema10, schema11, schema12, schema13, schema14, schema15, schema16, schema17];
 
 export interface ErrorResponse {
   error: {
@@ -26,6 +28,8 @@ export interface ErrorResponse {
       | 'not_found'
       | 'method_not_allowed'
       | 'invalid_file'
+      | 'already_applied'
+      | 'data_changed'
       | 'file_too_large'
       | 'tables_missing'
       | 'internal_error';
@@ -53,9 +57,47 @@ export interface Example {
 }
 
 /**
+ * The query string of an apply: the revision of the preview that was reviewed.
+ */
+export interface ImportApplyQuery {
+  revision: string;
+}
+
+/**
+ * Nothing was applied, because the preview is not the one that was reviewed.
+ */
+export interface ImportDataChanged {
+  revision: number;
+  error: {
+    code: 'data_changed';
+    message: string;
+    /**
+     * @maxItems 0
+     */
+    details: unknown[];
+  };
+  revised: number;
+  rows: number;
+  counts: {
+    action: 'create' | 'update' | 'unchanged' | 'skip' | 'conflict';
+    reason:
+      | 'ok'
+      | 'missing_field'
+      | 'invalid_email'
+      | 'bad_date'
+      | 'ends_before_start'
+      | 'role_conflict_in_file'
+      | 'stale_source'
+      | 'duplicate_in_file';
+    count: number;
+  }[];
+}
+
+/**
  * An uploaded file, and what applying it would do.
  */
 export interface ImportPreview {
+  revision: number;
   id: string;
   rows: number;
   counts: {
@@ -130,6 +172,7 @@ export interface ImportRowsQuery {
  * One page of a preview's rows, with the file's columns and values as read.
  */
 export interface ImportRows {
+  revision: number;
   columns: string[];
   rows: {
     line: number;
@@ -159,6 +202,8 @@ export interface SchemaTypes {
   'errors/error-response': ErrorResponse;
   'examples/create-example.request': CreateExampleRequest;
   'examples/example': Example;
+  'imports/apply.request': ImportApplyQuery;
+  'imports/changed': ImportDataChanged;
   'imports/preview': ImportPreview;
   'imports/result': ImportResult;
   'imports/row': ImportRow;

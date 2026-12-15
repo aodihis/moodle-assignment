@@ -34,5 +34,17 @@
         "message": "This field is not allowed."
       }
     ]
+  },
+  {
+    "name": "requires the reviewed revision to apply",
+    "schema": "imports/apply.request",
+    "data": {},
+    "errors": [
+      {
+        "path": "/revision",
+        "keyword": "required",
+        "message": "This field is required."
+      }
+    ]
   }
 ]

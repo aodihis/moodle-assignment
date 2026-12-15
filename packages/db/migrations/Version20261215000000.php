@@ -15,7 +15,9 @@ final class Version20261215000000 extends AbstractMigration
         $this->addSql(<<<'SQL'
             CREATE TABLE imports (
                 id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-                header jsonb NOT NULL
+                header jsonb NOT NULL,
+                applied_at timestamptz,
+                revision integer NOT NULL DEFAULT 1
             )
             SQL);
 

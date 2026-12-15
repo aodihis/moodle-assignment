@@ -63,4 +63,36 @@ abstract class ApiTestCase extends ImportTestCase
 
         return [$status, $headers, (string) stream_get_contents($out, offset: 0)];
     }
+
+    /** @return array{int, array<string, string>, string} */
+    protected function applyOf(string $id, int $revision = 1): array
+    {
+        return $this->send('POST', "/api/imports/{$id}/apply", ['revision' => (string) $revision]);
+    }
+
+    /** @param array<string, string> $query */
+    protected function rows(string $id, array $query = []): object
+    {
+        $response = $this->send('GET', "/api/imports/{$id}/rows", $query);
+
+        return $this->checked(200, 'imports/rows', $response);
+    }
+
+    /** @return list<string> */
+    protected function counts(object $summary): array
+    {
+        return array_map(
+            static fn(object $count): string => "{$count->action} {$count->reason} {$count->count}",
+            $summary->counts
+        );
+    }
+
+    /** @param array{int, array<string, string>, string} $response */
+    protected function assertError(int $status, string $code, array $response): void
+    {
+        self::assertSame(
+            $code,
+            $this->checked($status, 'errors/error-response', $response)->error->code
+        );
+    }
 }

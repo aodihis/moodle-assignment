@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests;
 
-/** Previewing a file over the API, then applying it. */
+/** Previewing a file over the API, and what the preview shows. */
 final class ImportApiTest extends ApiTestCase
 {
     public function testPreviewsAFileWithoutImportingIt(): void
@@ -99,21 +99,6 @@ final class ImportApiTest extends ApiTestCase
         self::assertSame(1200, $this->checked(201, 'imports/preview', $response)->rows);
     }
 
-    public function testClassifiesAgainWhenApplying(): void
-    {
-        $this->migrate();
-        $id = $this->upload($this->row('ada@example.com'), $this->row('new@example.com'))->id;
-        $this->apply($this->row('ada@example.com', updated: '2026-02-01', last: 'King'));
-
-        $response = $this->send('POST', "/api/imports/{$id}/apply");
-        $done = $this->checked(200, 'imports/result', $response);
-
-        self::assertSame(['create ok 1', 'skip stale_source 1'], $this->counts($done));
-        self::assertFalse($done->waited);
-        self::assertSame(['skip', 'create'], array_column($this->rows($id)->rows, 'action'));
-        self::assertSame(2, $this->stored());
-    }
-
     public function testDownloadsInvalidAndConflictRowsAsTheyWereRead(): void
     {
         $this->migrate();
@@ -139,23 +124,6 @@ final class ImportApiTest extends ApiTestCase
             . "1,missing_field,'=1+1,\" bad \",'@Ada,L\xff,MATH,student,x,y,active,z\n"
             . "2,missing_field,short,row\n",
             $body
-        );
-    }
-
-    /** @param array<string, string> $query */
-    private function rows(string $id, array $query = []): object
-    {
-        $response = $this->send('GET', "/api/imports/{$id}/rows", $query);
-
-        return $this->checked(200, 'imports/rows', $response);
-    }
-
-    /** @return list<string> */
-    private function counts(object $summary): array
-    {
-        return array_map(
-            static fn(object $count): string => "{$count->action} {$count->reason} {$count->count}",
-            $summary->counts
         );
     }
 }
