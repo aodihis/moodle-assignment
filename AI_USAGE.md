@@ -29,3 +29,11 @@ reading the file; a second AI review caught that, and only the web apply locks t
 **A preview read from two moments.** The AI-written preview classified the rows and then read the old
 values in a second statement, so an import committing in between left an "update" with no old values.
 An AI review of the pull request found it, a test reproduced it, and a preview now reads one snapshot.
+
+**An unset filter sent as text.** The AI-written preview page built the query with
+`URLSearchParams` from an object whose unset filter was `undefined`, which is sent as
+`reason=undefined` and refused by the API. A route test that asserts the requested address failed.
+
+**What the preview page forgot.** The first AI-written page sent a refused filter in the address on
+to the API, took up a newer revision while paging without saying so, and offered Apply again on an
+applied import after a reload. An AI code review found all three, and tests reproduced them.

@@ -5,7 +5,7 @@
   "description": "An uploaded file, and what applying it would do.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["revision", "id", "rows", "counts"],
+  "required": ["revision", "id", "applied", "rows", "counts"],
   "properties": {
     "revision": {
       "type": "integer",
@@ -13,6 +13,9 @@
     },
     "id": {
       "$ref": "../common/uuid.schema.json"
+    },
+    "applied": {
+      "type": "boolean"
     },
     "rows": {
       "type": "integer",

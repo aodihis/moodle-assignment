@@ -66,7 +66,7 @@ final readonly class Service
     /**
      * Keeps a file's rows, and what each would do, without importing them.
      *
-     * @return array{id: string, revision: int, rows: int, counts: list<array{action: string, reason: string, count: int}>}
+     * @return array{id: string, revision: int, applied: bool, rows: int, counts: list<array{action: string, reason: string, count: int}>}
      *
      * @throws Refusal
      * @throws RuntimeException when the file cannot be read as a whole
@@ -80,7 +80,28 @@ final readonly class Service
             'REPEATABLE READ'
         );
 
-        return ['id' => $id, 'revision' => $this->header($id)['revision'], ...$this->summary($id)];
+        return $this->summarise($id);
+    }
+
+    /**
+     * A previewed file, and what applying it would do.
+     *
+     * @return array{id: string, revision: int, applied: bool, rows: int, counts: list<array{action: string, reason: string, count: int}>}
+     *
+     * @throws Refusal
+     */
+    public function summarise(string $id): array
+    {
+        return $this->repository->transaction(function () use ($id): array {
+            ['revision' => $revision, 'applied' => $applied] = $this->header($id);
+
+            return [
+                'id' => $id,
+                'revision' => $revision,
+                'applied' => $applied,
+                ...$this->previews->summary($id)
+            ];
+        }, 'REPEATABLE READ');
     }
 
     /**
@@ -128,7 +149,7 @@ final readonly class Service
             return [
                 'applied' => $applied,
                 'change' => ['revised' => $revised, 'revision' => $current],
-                'summary' => $this->summary($id)
+                'summary' => $this->previews->summary($id)
             ];
         });
 
@@ -146,7 +167,7 @@ final readonly class Service
     /**
      * @param array<string, string> $filter column to value, of `action` and `reason`
      *
-     * @return array{revision: int, columns: list<string>, rows: list<array<string, mixed>>, page: int, total: int}
+     * @return array{revision: int, columns: list<string>, rows: list<array<string, mixed>>, page: int, size: int, total: int}
      *
      * @throws Refusal
      */
@@ -166,6 +187,7 @@ final readonly class Service
             'columns' => $columns,
             'rows' => $rows,
             'page' => $page,
+            'size' => self::PAGE_ROWS,
             'total' => $total
         ];
     }
@@ -206,13 +228,5 @@ final readonly class Service
         return (
             $this->previews->find($id) ?? throw new Refusal('not_found', 'There is no such import.')
         );
-    }
-
-    /** @return array{rows: int, counts: list<array{action: string, reason: string, count: int}>} */
-    private function summary(string $id): array
-    {
-        $counts = $this->previews->counts($id);
-
-        return ['rows' => (int) array_sum(array_column($counts, 'count')), 'counts' => $counts];
     }
 }

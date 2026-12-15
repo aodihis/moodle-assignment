@@ -158,15 +158,17 @@ final readonly class PreviewRepository
         ]);
     }
 
-    /** @return list<array{action: string, reason: string, count: int}> */
-    public function counts(string $id): array
+    /** @return array{rows: int, counts: list<array{action: string, reason: string, count: int}>} */
+    public function summary(string $id): array
     {
-        /** @var list<array{action: string, reason: string, count: int}> */
-        return $this->connection->fetchAllAssociative(
+        /** @var list<array{action: string, reason: string, count: int}> $counts */
+        $counts = $this->connection->fetchAllAssociative(
             'SELECT action, reason, count(*) AS count FROM import_rows
             WHERE import_id = ? GROUP BY action, reason ORDER BY action, reason',
             [$id]
         );
+
+        return ['rows' => (int) array_sum(array_column($counts, 'count')), 'counts' => $counts];
     }
 
     /**

@@ -5,7 +5,7 @@
   "description": "One page of a preview's rows, with the file's columns and values as read.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["revision", "columns", "rows", "page", "total"],
+  "required": ["revision", "columns", "rows", "page", "size", "total"],
   "properties": {
     "revision": {
       "type": "integer",
@@ -60,6 +60,10 @@
       }
     },
     "page": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "size": {
       "type": "integer",
       "minimum": 1
     },
