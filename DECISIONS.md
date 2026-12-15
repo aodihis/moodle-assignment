@@ -32,6 +32,8 @@ further ones.
 | The database must match the file, but older data must never overwrite newer | Newer stored data wins |
 | Nothing says what happens to stored enrolments missing from the file, and no action means delete | Keep them, because deleting is hard to undo and a file may be a partial export |
 | The first duplicate in a file wins, even if a later one is newer | Followed as written |
+| `docker compose up` must start everything, with the starter `docker-compose.yml` as the base, but its `web` service ran `node -v` in a folder that does not exist | The `web` service now runs the UI from `apps/frontend`. See [decision 0012](docs/decision/0012-compose-needs-no-setup.md) |
+| Connection settings must be configurable and never hard-coded, but `docker compose up` must also need no setup | The database user, password and name are in `.env.example`, which `.env` overrides. The host is set in `docker-compose.yml`. The port is always 5432 |
 
 ## Identity
 
@@ -66,6 +68,7 @@ enrolment. The old enrolment stays, because nothing in the file says which one t
 | Daylight saving makes some Auckland times happen twice or not at all | The earlier one if twice, `bad_date` if not at all |
 | Nothing says whether `ends_at` can be empty or equal `starts_at` | Required, and it may equal `starts_at` |
 | Encoding and delimiter | UTF-8 with or without a BOM, comma only; a row that is not UTF-8 is `missing_field` |
+| What a valid email is | The contract's `email` format, at most 254 characters, after lowercasing |
 | Header order, missing or extra columns | Match by name in any order; a missing column fails the file; ignore extras |
 | The sample file has a `notes` column that the brief does not list | Accept the file and do not store the column |
 | What a malformed row is | Too few or too many fields, or a NUL byte, is `missing_field` |
@@ -91,6 +94,8 @@ enrolment. The old enrolment stays, because nothing in the file says which one t
 | An import starts while another is running | It says so, waits, then runs, so nobody has to guess when to retry |
 | Nothing says whether an import runs in the request or in the background | In the request, with no queue. A job queue is the next step if large files prove too slow |
 | CLI exit codes | 0 done, even with rejected rows; 1 file or database failure; 2 bad arguments |
+| What `--format=text` prints, and which format is the default | Text is the default. It lists the skipped and conflicting rows, then counts each action and reason. Messages go to standard error, so the JSON stays exact |
+| Nothing says how large an upload may be | 256 MB, with PHP's `memory_limit` at 128M, as for the CLI. The rows go to PostgreSQL in batches, so memory does not grow with the file |
 | What the web keeps between preview and apply | The rows, in PostgreSQL, under a random import id. Nothing deletes them yet |
 | Which old and new values a preview shows | Only those the import would overwrite, with times in Auckland |
 | The same preview is applied twice | Refused, so a repeated click is not mistaken for changed data |

@@ -1,6 +1,6 @@
 # 0011. Docker Compose runs the whole stack
 
-- Status: Accepted
+- Status: Superseded by [0012](./0012-compose-needs-no-setup.md)
 - Date: 2026-12-15
 - Affects: `infra/`, `docker-compose.yml`
 

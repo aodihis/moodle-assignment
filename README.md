@@ -1,4 +1,51 @@
-# moodle-assignment
+# Enrolment Sync
+
+A student information system exports enrolments as CSV, often with hundreds of thousands of messy
+rows. This tool loads them into PostgreSQL and shows what will change before anything is written.
+
+Upload, parse, validate, diff preview, apply. A web UI, a CLI and a small HTTP API share one import
+core, in `apps/backend/src/modules/Import`. Every row is a `create`, `update`, `unchanged`, `skip` or
+`conflict`, with a reason. How the brief's open points were settled is in [DECISIONS.md](DECISIONS.md).
+
+The CSV needs nine columns, matched by name in any order: `email`, `first_name`, `last_name`,
+`course_code`, `role`, `starts_at`, `ends_at`, `status` and `source_updated_at`. Dates are
+`YYYY-MM-DDTHH:MM[:SS]` in Auckland time and are stored in UTC. See
+[the decision](docs/product/0004-input-files.md) for the rest.
+
+## Run
+
+It needs only Docker.
+
+```sh
+docker compose up
+```
+
+This starts PostgreSQL, installs the dependencies, creates the tables, and serves the UI at
+http://localhost:5173 and the API at http://127.0.0.1:8000. The first start installs dependencies, so
+it takes longer. There is no login, so both ports are published on this machine only.
+
+Compose does not rebuild an image that exists, so after a change under `infra/` run
+`docker compose up --build`. On Linux, run `pnpm install` before the first `docker compose up` if you
+also develop on the host, or Docker creates the `node_modules` folders as root.
+
+## Configuration
+
+| Setting | Where | Default |
+|---|---|---|
+| `DB_USER`, `DB_PASSWORD`, `DB_NAME` | `.env.example`, then `.env` when it exists | `sync` for each |
+| Database host | `DB_HOST` in `docker-compose.yml` | `db` |
+| Database port | Not a setting | 5432 |
+| API address for the dev server | `API_URL`, read by Vite | `http://127.0.0.1:8000` |
+| Upload size, memory and time limits | `infra/api/php.ini` | 256 MB, 128M, none |
+| Ports on this machine | `docker-compose.yml` | UI 5173, API 8000, database 55432 |
+
+Copy `.env.example` to `.env` to change the database settings; `.env` wins and is never committed.
+Do not export `DB_USER`, `DB_PASSWORD` or `DB_NAME` in your shell: Compose lets them override only
+PostgreSQL's copy of each, so the API would log in with a different user than the database creates.
+PostgreSQL reads them only when it first creates the database, so changing them later needs
+`docker compose down -v`, which deletes the data.
+
+## Development
 
 Monorepo managed by [moon](https://moonrepo.dev).
 
@@ -19,28 +66,7 @@ backend  ──► db, logger
 backend  ──► api-contract ◄── frontend ──► ui
 ```
 
-## Run
-
-```sh
-cp .env.example .env
-docker compose up
-```
-
-This starts PostgreSQL, creates the tables, and serves the UI at http://localhost:5173 and the API at
-http://127.0.0.1:8000. It needs only Docker. The first start installs dependencies, so it takes
-longer. There is no login, so both ports are published on this machine only.
-
-`.env` holds the database user, password and name. Every `docker compose` command and the tests need
-it. PostgreSQL reads them only when it first creates the database, so changing them later needs
-`docker compose down -v`, which deletes the data.
-
-Compose does not rebuild an image that exists, so after a change under `infra/` run
-`docker compose up --build`. On Linux, run `pnpm install` before the first `docker compose up` if you
-also develop on the host, or Docker creates the `node_modules` folders as root.
-
-## Setup
-
-For development. PHP runs in Docker, so it needs no local PHP or Composer. The TypeScript projects
+PHP runs in Docker, so it needs no local PHP or Composer. The TypeScript projects
 need moon 2.x, Node 24 and pnpm 11.
 
 `pnpm install` also turns on a `pre-push` git hook that runs lint, format check and tests. It needs
@@ -61,9 +87,10 @@ docker compose run --rm -w /app api php vendor/bin/mago lint --minimum-fail-leve
 docker compose run --rm -w /app api php vendor/bin/mago format --check apps packages apps/backend/bin/sync
 ```
 
-## Import
+## CLI
 
-`import` reads a CSV and writes its valid rows in one transaction. With `--dry-run` it only says what
+The commands need the stack to have started once (`docker compose up`), which installs the
+dependencies. `import` reads a CSV and writes its valid rows in one transaction. With `--dry-run` it only says what
 that would do, and changes nothing. An import needs the tables, so run `create-schema` first; a dry
 run works without them. The path is read inside the container, where the repository is `/app` and the
 working folder is `apps/backend`.
@@ -77,11 +104,15 @@ docker compose run --rm api php bin/sync import --file /app/enrolments.csv --dry
 ```
 
 `text`, the default, lists the skipped and conflicting rows, then counts each action and reason.
-`json` lists every row.
+`json` lists every row, as `{"rows":[{"line":1,"action":"create","reason":"ok"}]}`. `create-schema`
+creates the tables, and `docker compose up` already runs it.
+
+The exit code is 0 when done, even with rejected rows, 1 on a file or database failure and 2 on bad
+arguments. Errors go to standard error, so `--format=json` output stays exact.
 
 ## Web UI
 
-`docker compose up` serves it. To work on it with hot reload, run Vite on the host instead:
+`docker compose up` serves it at http://localhost:5173. To work on it with hot reload, run Vite on the host instead:
 
 ```sh
 docker compose up -d --wait api
@@ -90,6 +121,27 @@ moon run frontend:dev
 
 Open the address Vite prints. Upload a CSV, review the counts and rows, then apply. The dev server
 passes `/api` on to the API at `127.0.0.1:8000`, or at `API_URL` when it is set.
+
+## Tests
+
+```sh
+docker compose run --rm api composer test                       # PHPUnit; `composer coverage` fails below 90%
+docker compose run --rm api composer test -- --group volume     # 200,000 rows at 128M, skipped otherwise
+moon run api-contract:test ui:test frontend:test                # Vitest
+moon run tests:test                                             # end-to-end, below
+```
+
+What the tests prove:
+
+| Behaviour | Test |
+|---|---|
+| Importing the same file twice changes nothing | `ImportApplyTest::testChangesNothingWhenTheSameFileIsImportedAgain` |
+| Older data never replaces newer | `ImportApplyTest::testNeverReplacesNewerDataWithOlder` |
+| Two imports at once leave correct data | `ImportApplyTest::testRunsImportsStartedAtOnceOneAfterTheOther`, `testKeepsOtherWritersOutUntilAnImportHasWritten` |
+| A 200,000 row file imports at `memory_limit=128M` | `ImportLargeFileTest` (the `volume` group) |
+| A dry run changes nothing and works on an empty database | `ImportDryRunTest::testJudgesRowsWithinTheFileOnADatabaseWithoutTables`, `testStagesMoreRowsThanOneBatchAndStoresNothing` |
+| A web apply writes only what was previewed | `ImportApiApplyTest::testAppliesNothingAndShowsTheNewDiffWhenTheDataChanged`, and the end-to-end test "writes nothing when the data changed since the preview" |
+| The flow in a browser, from upload to `rejects.csv` | `tests/e2e/import.test.ts` |
 
 ## End-to-end tests
 
@@ -127,7 +179,6 @@ PostgreSQL runs in Docker, on host port 55432. Containers reach it at `db:5432`.
 Doctrine Migrations, live in `packages/db/migrations`, and run through the backend:
 
 ```sh
-docker compose run --rm api php bin/sync create-schema
 docker compose run --rm api php bin/migrations.php migrations:generate
 docker compose run --rm api php bin/migrations.php migrations:migrate
 docker compose run --rm api php bin/migrations.php migrations:status
@@ -178,7 +229,7 @@ To add a schema:
 
 In PHP, pass objects decoded without the associative flag: `json_decode($json)`.
 
-The `examples/` schemas are samples; replace them with real ones.
+The `examples/` schemas only serve the snippets above. The import's are in `imports/`.
 
 ## Shared packages
 
