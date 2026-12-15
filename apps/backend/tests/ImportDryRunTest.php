@@ -55,7 +55,13 @@ final class ImportDryRunTest extends ImportTestCase
         );
 
         self::assertSame(
-            ['unchanged ok', 'update ok', 'update ok', 'skip stale_source', 'create ok'],
+            [
+                'unchanged ok',
+                'skip same_time_different_data',
+                'update ok',
+                'skip stale_source',
+                'create ok'
+            ],
             $rows
         );
     }
@@ -65,7 +71,7 @@ final class ImportDryRunTest extends ImportTestCase
         $this->store('ada@example.com', 'MATH', 'PHYS', 'CHEM');
 
         $rows = $this->dryRun(
-            $this->row('ada@example.com', 'MATH', last: 'King'),
+            $this->row('ada@example.com', 'MATH', updated: '2026-02-01', last: 'King'),
             $this->row('ada@example.com', 'PHYS', last: 'Byron'),
             $this->row('ada@example.com', 'CHEM', updated: '2025-12-31', last: 'Other')
         );

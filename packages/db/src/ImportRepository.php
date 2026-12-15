@@ -29,6 +29,10 @@ final readonly class ImportRepository
                         THEN 'stale_source'
                     WHEN v.line > v.first_line THEN 'duplicate_in_file'
                     WHEN e.source_updated_at > v.source_updated_at THEN 'stale_source'
+                    WHEN e.source_updated_at = v.source_updated_at
+                        AND (e.role, e.starts_at, e.ends_at, e.status)
+                            IS DISTINCT FROM (v.role, v.starts_at, v.ends_at, v.status)
+                        THEN 'same_time_different_data'
                 END AS rejection,
                 e.email IS NULL AS missing,
                 (e.role, e.starts_at, e.ends_at, e.status, e.source_updated_at)
@@ -49,7 +53,7 @@ final readonly class ImportRepository
             ) n
             LEFT JOIN people p USING (email)
             WHERE p.email IS NULL
-                OR n.source_updated_at >= p.source_updated_at
+                OR n.source_updated_at > p.source_updated_at
                 AND (n.first_name, n.last_name, n.source_updated_at)
                     IS DISTINCT FROM (p.first_name, p.last_name, p.source_updated_at)
         )
@@ -96,6 +100,7 @@ final readonly class ImportRepository
         SQL;
 
     private const int LOCK = 1;
+    private const int STRIPES = 256;
 
     public function __construct(
         private DbalConnection $connection
@@ -140,19 +145,24 @@ final readonly class ImportRepository
     }
 
     /**
-     * Waits until no other import holds the lock, which lasts until the transaction ends. Its key
-     * only has to be the same for every import, and unlike the one migrations take.
-     *
-     * @param Closure(): void $waiting called first when there is a wait
+     * Waits until no other import holds the lock of a person in the staging table, and keeps it until
+     * the transaction ends. A person's lock is one of {@see STRIPES}, always taken in the same order.
+     * Imports of other people do not wait.
      */
-    public function lock(Closure $waiting): void
+    public function lockPeople(): void
     {
-        if (
-            $this->connection->fetchOne('SELECT pg_try_advisory_xact_lock(?)', [self::LOCK])
-            === false
-        ) {
-            $waiting();
-            $this->connection->executeStatement('SELECT pg_advisory_xact_lock(?)', [self::LOCK]);
+        $stripes = $this->connection->fetchFirstColumn(
+            'SELECT DISTINCT hashtext(email) & '
+            . (self::STRIPES - 1)
+            . ' AS stripe
+            FROM staged WHERE email IS NOT NULL ORDER BY stripe'
+        );
+
+        foreach ($stripes as $stripe) {
+            $this->connection->executeStatement('SELECT pg_advisory_xact_lock(?, ?)', [
+                self::LOCK,
+                $stripe
+            ]);
         }
     }
 

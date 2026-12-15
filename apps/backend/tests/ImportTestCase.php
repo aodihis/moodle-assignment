@@ -105,6 +105,6 @@ abstract class ImportTestCase extends DatabaseTestCase
         $this->migrate();
         $this->write(...$rows);
 
-        return $this->outcomes($this->service()->apply($this->path, static function (): void {}));
+        return $this->outcomes($this->service()->apply($this->path));
     }
 }

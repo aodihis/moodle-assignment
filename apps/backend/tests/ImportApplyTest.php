@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests;
 
-use App\Db\ImportRepository;
-use App\Db\PreviewRepository;
-use App\Db\Migrations;
-use Doctrine\DBAL\Exception\DriverException;
-
 /** What applying a file stores. */
 final class ImportApplyTest extends ImportTestCase
 {
@@ -83,53 +78,24 @@ final class ImportApplyTest extends ImportTestCase
         self::assertSame('ada@example.com MATH teacher 2026-02-28 11:00', $this->enrolments()[0]);
     }
 
-    public function testRunsImportsStartedAtOnceOneAfterTheOther(): void
-    {
-        $older = $this->path . '.older';
-        $this->write($this->row('ada@example.com'));
-        rename($this->path, $older);
-        $this->write($this->row('ada@example.com', updated: '2026-02-01', last: 'King'));
-        Migrations::migrate($this->connect(self::DATABASE));
-        $repository = new ImportRepository($this->connect(self::DATABASE));
-        $runs = [];
-
-        $repository->transaction(function () use ($repository, $older, &$runs): void {
-            $repository->lock(static function (): void {});
-
-            foreach ([$this->path, $older] as $file) {
-                $run = $this->start('import', '--file', $file, '--format=json');
-                self::assertSame("Waiting for another import to finish.\n", fgets($run[1][2]));
-                $runs[] = $run;
-            }
-        });
-
-        foreach ($runs as $run) {
-            [$code, , $errors] = $this->finish($run);
-            self::assertSame(0, $code, $errors);
-        }
-
-        unlink($older);
-        self::assertSame(['ada@example.com King'], $this->people());
-        self::assertSame(['ada@example.com MATH student 2026-01-31 11:00'], $this->enrolments());
-    }
-
-    public function testKeepsOtherWritersOutUntilAnImportHasWritten(): void
+    public function testKeepsTheEarlierRowWhenTheSourceTimeIsTheSame(): void
     {
         $this->apply($this->row('ada@example.com'));
-        $connection = $this->connect(self::DATABASE);
-        $repository = new ImportRepository($connection);
-        $previews = new PreviewRepository($connection);
-        $other = $this->connect(self::DATABASE);
-        $other->executeStatement("SET lock_timeout = '100ms'");
 
-        $repository->transaction(function () use ($repository, $previews, $other): void {
-            $repository->createStaging();
-            $previews->restage('00000000-0000-0000-0000-000000000000');
+        $done = $this->apply(
+            $this->row('ada@example.com', role: 'teacher', last: 'King'),
+            $this->row('ada@example.com', 'PHYS', last: 'King')
+        );
 
-            $this->expectException(DriverException::class);
-            $this->expectExceptionMessage('lock timeout');
-            $other->executeStatement("UPDATE enrolments SET status = 'suspended'");
-        });
+        self::assertSame(['skip same_time_different_data', 'create ok'], $done);
+        self::assertSame(['ada@example.com Lovelace'], $this->people());
+        self::assertSame(
+            [
+                'ada@example.com MATH student 2025-12-31 11:00',
+                'ada@example.com PHYS student 2025-12-31 11:00'
+            ],
+            $this->enrolments()
+        );
     }
 
     /** @return list<mixed> */

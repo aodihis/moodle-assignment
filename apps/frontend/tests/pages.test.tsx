@@ -80,13 +80,12 @@ describe('pages', () => {
   });
 
   it('applies the preview and shows the result', async () => {
-    stubApi(Response.json({ rows: 2, counts: preview.counts, waited: true }));
+    stubApi(Response.json({ rows: 2, counts: preview.counts }));
     open(`/imports/${id}`);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Apply' }));
 
     expect(await screen.findByText('Import applied')).toBeDefined();
-    expect(screen.getByText(/waited for another import/)).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Apply' })).toBeNull();
   });
 
@@ -98,7 +97,7 @@ describe('pages', () => {
         { error, revision: 2, revised: 2, rows: 2, counts: changed.counts },
         { status: 409 },
       ),
-      Response.json({ rows: 2, counts: changed.counts, waited: false }),
+      Response.json({ rows: 2, counts: changed.counts }),
     );
 
     open(`/imports/${id}`);
@@ -141,7 +140,7 @@ describe('pages', () => {
   });
 
   it('keeps the result when the API stops answering reads', async () => {
-    const { current } = stubApi(Response.json({ rows: 2, counts: preview.counts, waited: false }));
+    const { current } = stubApi(Response.json({ rows: 2, counts: preview.counts }));
     open(`/imports/${id}`);
     const apply = await screen.findByRole('button', { name: 'Apply' });
     current.down = true;
@@ -152,7 +151,7 @@ describe('pages', () => {
   });
 
   it('does not carry the result of one import over to another', async () => {
-    stubApi(Response.json({ rows: 2, counts: preview.counts, waited: false }));
+    stubApi(Response.json({ rows: 2, counts: preview.counts }));
     const router = open(`/imports/${id}`);
     fireEvent.click(await screen.findByRole('button', { name: 'Apply' }));
     await screen.findByText('Import applied');

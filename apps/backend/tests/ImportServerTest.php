@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests;
 
-use App\Db\ImportRepository;
 use Closure;
 
 /** The API behind PHP's built-in server, which answers several requests at once. */
@@ -12,7 +11,7 @@ final class ImportServerTest extends ApiTestCase
 {
     private const string ADDRESS = '127.0.0.1:8765';
 
-    public function testServesAnUploadAndAnApplyThatWaits(): void
+    public function testServesAnApplyThatWaitsForTheSamePerson(): void
     {
         $this->migrate();
         $this->write($this->row('ada@example.com'));
@@ -23,7 +22,6 @@ final class ImportServerTest extends ApiTestCase
         ));
 
         self::assertSame(200, $answers[0][0]);
-        self::assertStringContainsString('"waited":true', $answers[0][1]);
         self::assertSame(1, $this->stored());
     }
 
@@ -44,25 +42,23 @@ final class ImportServerTest extends ApiTestCase
         self::assertSame(1, $this->stored());
     }
 
-    public function testPreviewsWhileAnImportHoldsTheLock(): void
+    public function testServesOtherPeopleWhileAnImportHoldsTheirLock(): void
     {
         $this->migrate();
         $this->write($this->row('ada@example.com'));
         $csv = (string) file_get_contents($this->path);
-        $repository = new ImportRepository($this->connect(self::DATABASE));
 
-        $answer = $this->served(fn(): array => $repository->transaction(function () use (
-            $repository,
-            $csv
-        ): array {
-            $repository->lock(static function (): void {});
+        $answers = $this->served(function () use ($csv): array {
+            $id = $this->uploaded($csv);
 
-            return $this->answer($this->sendFile($csv));
-        }));
+            return $this->holdingPeople(['grace@example.com'], fn(): array => [
+                $this->answer($this->sendFile($csv)),
+                $this->answer($this->request("POST /api/imports/{$id}/apply?revision=1"))
+            ]);
+        });
 
-        self::assertSame(201, $answer[0]);
-        self::assertSame(1, json_decode($answer[1])->rows);
-        self::assertSame(0, $this->stored());
+        self::assertSame([201, 200], array_column($answers, 0));
+        self::assertSame(1, $this->stored());
     }
 
     public function testPreviewsTwoFilesAtOnce(): void
@@ -171,26 +167,22 @@ final class ImportServerTest extends ApiTestCase
     }
 
     /**
-     * Sends applies while this test holds the import lock, and lets go once all are waiting. Each is
+     * Sends applies while this test holds the lock of Ada, and lets go once all are waiting. Each is
      * waiting before the next is sent, so that no worker can accept two of them.
      *
      * @return list<array{int, string}> the answer to each
      */
     private function applyWhileLocked(string $id, int $times): array
     {
-        $repository = new ImportRepository($this->connect(self::DATABASE));
         $watcher = $this->connect(self::DATABASE);
         $sockets = [];
 
-        $repository->transaction(function () use (
-            $repository,
+        $this->holdingPeople(['ada@example.com'], function () use (
             $watcher,
             $id,
             $times,
             &$sockets
         ): void {
-            $repository->lock(static function (): void {});
-
             for ($sent = 0; $sent < $times; $sent++) {
                 $sockets[] = $this->request("POST /api/imports/{$id}/apply?revision=1");
                 $this->awaitLockWait($watcher, $sent + 1);

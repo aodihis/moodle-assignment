@@ -1,6 +1,6 @@
 # 0009. A web apply writes only what was previewed
 
-- Status: Accepted
+- Status: Superseded by [0014](./0014-lock-people-not-the-import.md)
 - Date: 2026-12-15
 - Affects: `apps/backend`, `apps/frontend`, `packages/db`, `packages/api-contract`
 

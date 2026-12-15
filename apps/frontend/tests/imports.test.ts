@@ -30,9 +30,9 @@ describe('import API', () => {
   });
 
   it('applies the revision that was reviewed', async () => {
-    const fetch = answerWith(Response.json({ rows: 0, counts: [], waited: true }));
+    const fetch = answerWith(Response.json({ rows: 0, counts: [] }));
 
-    await expect(applyImport(id, 3)).resolves.toHaveProperty('waited', true);
+    await expect(applyImport(id, 3)).resolves.toHaveProperty('rows', 0);
     expect(fetch).toHaveBeenCalledExactlyOnceWith(`/api/imports/${id}/apply?revision=3`, {
       method: 'POST',
     });

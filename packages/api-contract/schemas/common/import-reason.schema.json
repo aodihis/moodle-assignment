@@ -9,6 +9,7 @@
     "ends_before_start",
     "role_conflict_in_file",
     "stale_source",
+    "same_time_different_data",
     "duplicate_in_file"
   ]
 }

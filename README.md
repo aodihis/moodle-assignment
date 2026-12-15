@@ -95,7 +95,7 @@ that would do, and changes nothing. An import needs the tables, so run `create-s
 run works without them. The path is read inside the container, where the repository is `/app` and the
 working folder is `apps/backend`.
 
-One import writes at a time. A second one says it is waiting, on standard error, then runs.
+Imports may run at once. Only imports of the same people wait for each other. When a row has the same `source_updated_at` as the stored one but other values, it is skipped as `same_time_different_data`: the earlier import wins.
 
 ```sh
 docker compose run --rm api php bin/sync import --file /app/enrolments.csv
@@ -179,7 +179,7 @@ curl -F file=@enrolments.csv http://127.0.0.1:8000/api/imports
 | `POST /api/imports` | Takes a CSV as the multipart field `file`, keeps its rows and returns an `id` with counts. Imports nothing |
 | `GET /api/imports/{id}` | The `id`, `revision`, counts and whether it was `applied`, shaped as the upload's answer |
 | `GET /api/imports/{id}/rows` | 50 rows a page, filtered by `action`, `reason` and `page`. Updates show old and new values |
-| `POST /api/imports/{id}/apply?revision=` | Imports, and returns counts and whether it waited for another import. `revision` is the one of the preview that was reviewed. If any row would now do something else, or the revision is old, imports nothing and answers 409 `data_changed`, shaped as `imports/changed`. A second apply answers 409 `already_applied` |
+| `POST /api/imports/{id}/apply?revision=` | Imports, and returns counts of what was written and skipped. `revision` is the one of the preview that was reviewed. If any row would now do something else, or the revision is old, imports nothing and answers 409 `data_changed`, shaped as `imports/changed`. A second apply answers 409 `already_applied` |
 | `GET /api/imports/{id}/rejects.csv` | The invalid and conflict rows, with `line`, `reason` and the file's columns |
 
 Request and response shapes are the `imports/` schemas in `packages/api-contract`. Errors follow

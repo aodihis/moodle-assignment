@@ -88,6 +88,7 @@ export interface ImportDataChanged {
       | 'ends_before_start'
       | 'role_conflict_in_file'
       | 'stale_source'
+      | 'same_time_different_data'
       | 'duplicate_in_file';
     count: number;
   }[];
@@ -111,13 +112,14 @@ export interface ImportPreview {
       | 'ends_before_start'
       | 'role_conflict_in_file'
       | 'stale_source'
+      | 'same_time_different_data'
       | 'duplicate_in_file';
     count: number;
   }[];
 }
 
 /**
- * What applying an import did, and whether it had to wait for another one.
+ * What applying an import did.
  */
 export interface ImportResult {
   rows: number;
@@ -131,10 +133,10 @@ export interface ImportResult {
       | 'ends_before_start'
       | 'role_conflict_in_file'
       | 'stale_source'
+      | 'same_time_different_data'
       | 'duplicate_in_file';
     count: number;
   }[];
-  waited: boolean;
 }
 
 /**
@@ -165,6 +167,7 @@ export interface ImportRowsQuery {
     | 'ends_before_start'
     | 'role_conflict_in_file'
     | 'stale_source'
+    | 'same_time_different_data'
     | 'duplicate_in_file';
   page?: string;
 }
@@ -186,6 +189,7 @@ export interface ImportRows {
       | 'ends_before_start'
       | 'role_conflict_in_file'
       | 'stale_source'
+      | 'same_time_different_data'
       | 'duplicate_in_file';
     cells: string[];
     changes: {

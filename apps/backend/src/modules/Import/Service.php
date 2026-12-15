@@ -6,7 +6,6 @@ namespace App\Modules\Import;
 
 use App\Db\ImportRepository;
 use App\Db\PreviewRepository;
-use Closure;
 use Generator;
 use RuntimeException;
 
@@ -35,28 +34,28 @@ final readonly class Service
     {
         return $this->repository->rolledBack(function () use ($path): Generator {
             $this->staging->load($path);
+            $this->repository->classify();
 
             yield from $this->repository->classified();
         });
     }
 
     /**
-     * Imports the valid rows in one transaction, one import at a time.
-     *
-     * @param Closure(): void $waiting called when another import has to finish first
+     * Imports the valid rows in one transaction. It waits only for imports of the same people.
      *
      * @return Generator<int, array{line: int, action: string, reason: string}> what was done, in file order
      *
      * @throws Refusal
      * @throws RuntimeException when the file cannot be read as a whole
      */
-    public function apply(string $path, Closure $waiting): Generator
+    public function apply(string $path): Generator
     {
         $this->requireTables();
 
-        $this->repository->transaction(function () use ($path, $waiting): void {
-            $this->repository->lock($waiting);
+        $this->repository->transaction(function () use ($path): void {
             $this->staging->load($path);
+            $this->repository->lockPeople();
+            $this->repository->classify();
             $this->repository->save();
         });
 
@@ -75,10 +74,12 @@ final readonly class Service
     {
         $this->requireTables();
 
-        $id = $this->repository->transaction(
-            fn(): string => $this->previews->keep($this->staging->loadWithCells($path)),
-            'REPEATABLE READ'
-        );
+        $id = $this->repository->transaction(function () use ($path): string {
+            $header = $this->staging->loadWithCells($path);
+            $this->repository->classify();
+
+            return $this->previews->keep($header);
+        }, 'REPEATABLE READ');
 
         return $this->summarise($id);
     }
@@ -109,19 +110,20 @@ final readonly class Service
      * nothing is imported, and the preview holds what it would do now. That is refused only after the
      * transaction, so that the new preview is kept.
      *
-     * @param int             $revision the preview's revision that was reviewed
-     * @param Closure(): void $waiting  called when another import has to finish first
+     * @param int $revision the preview's revision that was reviewed
      *
      * @return array{rows: int, counts: list<array{action: string, reason: string, count: int}>}
      *
      * @throws Refusal
      */
-    public function applyPreview(string $id, int $revision, Closure $waiting): array
+    public function applyPreview(string $id, int $revision): array
     {
         $this->header($id);
 
-        $done = $this->repository->transaction(function () use ($id, $revision, $waiting): array {
-            $this->repository->lock($waiting);
+        $done = $this->repository->transaction(function () use ($id, $revision): array {
+            $this->repository->createStaging();
+            $this->previews->restage($id);
+            $this->repository->lockPeople();
             $import = $this->header($id);
 
             if ($import['applied']) {
@@ -132,8 +134,6 @@ final readonly class Service
             $revised = 0;
 
             if ($revision === $current) {
-                $this->repository->createStaging();
-                $this->previews->restage($id);
                 $this->repository->classify();
                 $revised = $this->previews->record($id);
                 $current = $this->header($id)['revision'];

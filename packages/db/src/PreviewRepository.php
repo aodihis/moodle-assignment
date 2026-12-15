@@ -120,14 +120,9 @@ final readonly class PreviewRepository
 
     /**
      * Stages the rows of an import again, as they were first read.
-     *
-     * No one else can write people or enrolments until the transaction ends.
      */
     public function restage(string $id): void
     {
-        $this->connection->executeStatement(
-            'LOCK TABLE people, enrolments IN SHARE ROW EXCLUSIVE MODE'
-        );
         $this->connection->executeStatement('INSERT INTO staged (line, reason, email, first_name, last_name, course_code, role,
                 starts_at, ends_at, status, source_updated_at)
             SELECT line, rejection, email, first_name, last_name, course_code, role, starts_at,
