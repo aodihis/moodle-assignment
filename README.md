@@ -22,12 +22,17 @@ backend  ──► api-contract ◄── frontend ──► ui
 ## Run
 
 ```sh
+cp .env.example .env
 docker compose up
 ```
 
 This starts PostgreSQL, creates the tables, and serves the UI at http://localhost:5173 and the API at
 http://127.0.0.1:8000. It needs only Docker. The first start installs dependencies, so it takes
 longer. There is no login, so both ports are published on this machine only.
+
+`.env` holds the database user, password and name. Every `docker compose` command and the tests need
+it. PostgreSQL reads them only when it first creates the database, so changing them later needs
+`docker compose down -v`, which deletes the data.
 
 Compose does not rebuild an image that exists, so after a change under `infra/` run
 `docker compose up --build`. On Linux, run `pnpm install` before the first `docker compose up` if you

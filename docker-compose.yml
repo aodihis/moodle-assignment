@@ -2,16 +2,16 @@ services:
   db:
     image: postgres:16
     environment:
-      POSTGRES_USER: ${DB_USER:-sync}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-sync}
-      POSTGRES_DB: ${DB_NAME:-sync}
+      POSTGRES_USER: ${DB_USER:?Copy .env.example to .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env}
+      POSTGRES_DB: ${DB_NAME:?Copy .env.example to .env}
     ports:
       - "55432:5432"
     volumes:
       - dbdata:/var/lib/postgresql/data
     healthcheck:
       # Over TCP: the server that initialises a new database listens on the socket only.
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${DB_USER:-sync}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${DB_USER}"]
       interval: 5s
       retries: 10
 
@@ -23,9 +23,9 @@ services:
       - backend_vendor:/app/apps/backend/vendor
     environment:
       DB_HOST: db
-      DB_USER: ${DB_USER:-sync}
-      DB_PASSWORD: ${DB_PASSWORD:-sync}
-      DB_NAME: ${DB_NAME:-sync}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
     depends_on:
       db:
         condition: service_healthy
