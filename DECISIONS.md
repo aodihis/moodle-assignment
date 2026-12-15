@@ -1,6 +1,7 @@
 # Decisions
 
-Ambiguities and inconsistencies found in the brief, and how each was resolved.
+Ambiguities and inconsistencies found in the brief, and how each was resolved. This is a summary; the
+decision records are in [docs/product](docs/product) and [docs/decision](docs/decision).
 
 On 14 December 2026 Moodle confirmed that open points are our call, recorded here.
 
