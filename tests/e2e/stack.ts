@@ -32,7 +32,7 @@ async function answers(url: string) {
 
 /**
  * Starts the API on an empty database of its own, and the UI in front of it. Returns a stop. `psql`
- * runs in the container's shell, which knows the user that `.env` gave the database.
+ * runs in the container's shell, which knows the database user that Compose gave it.
  */
 export async function startStack() {
   const psql = [

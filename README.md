@@ -40,6 +40,8 @@ also develop on the host, or Docker creates the `node_modules` folders as root.
 | Ports on this machine | `docker-compose.yml` | UI 5173, API 8000, database 55432 |
 
 Copy `.env.example` to `.env` to change the database settings; `.env` wins and is never committed.
+Do not export `DB_USER`, `DB_PASSWORD` or `DB_NAME` in your shell: Compose lets them override only
+PostgreSQL's copy of each, so the API would log in with a different user than the database creates.
 PostgreSQL reads them only when it first creates the database, so changing them later needs
 `docker compose down -v`, which deletes the data.
 
