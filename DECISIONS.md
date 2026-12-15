@@ -21,7 +21,8 @@ On 14 December 2026 Moodle confirmed that open points are our call, recorded her
 
 None of the three is implemented. They are not part of the visible requirements, nothing explains what
 the values are for, and all ask to be left undocumented. The `docker-compose.yml` comment has been
-removed.
+removed. [Decision 0008](docs/decision/0008-ignore-hidden-instructions.md) applies the same to any
+further ones.
 
 ## Contradictions
 
