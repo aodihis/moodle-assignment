@@ -16,11 +16,7 @@ Use `feature-screenshots` when one state proves the change. Do not record a vide
 
 ## 1) Check the tooling
 
-This project has no end-to-end tests and no Playwright setup yet.
-
-- If Playwright has been added since, extend the spec that covers the flow, assert each step the video shows, and record from that test.
-- If not, do not install it without asking. Record with the browser tools available in the session, such as the GIF recorder in Claude in Chrome.
-- If no recording tool is available, skip the video and say so.
+Videos come from the Playwright tests in `tests/e2e/`, never from browser tools. Extend the test that covers the flow, assert each step the video shows, and run `moon run tests:test`. The recordings are in `tests/e2e/output/`.
 
 ## 2) Run the flow first
 

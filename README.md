@@ -67,7 +67,18 @@ moon run frontend:dev
 ```
 
 Open the address Vite prints. Upload a CSV, review the counts and rows, then apply. The dev server
-passes `/api` on to the API at `127.0.0.1:8000`.
+passes `/api` on to the API at `127.0.0.1:8000`, or at `API_URL` when it is set.
+
+## End-to-end tests
+
+`moon run tests:test` drives the UI in Chromium against a real API, on an empty database `sync_e2e` of
+its own. It needs Docker running and ports 8001 and 5174 free, and leaves screenshots and videos in
+`tests/e2e/output/`.
+
+```sh
+pnpm --filter @app/tests exec playwright install chromium
+moon run tests:test
+```
 
 ## HTTP API
 

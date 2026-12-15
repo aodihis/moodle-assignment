@@ -18,6 +18,8 @@ When the evidence needs several steps in order, use the `feature-video` skill in
 
 **Exception:** if no browser or screenshot tool is available in the session, skip the evidence. Do not install a tool, write a mock-up, or ask the user to supply images. Say that screenshots were skipped because no tool was available, and continue with the rest of the task.
 
+Screenshots of `apps/frontend` come from the Playwright tests in `tests/e2e/`, never from browser tools. Take them with `shot()` in the test that covers the feature and run `moon run tests:test`. The images are in `tests/e2e/output/`. The steps below on cropping, states and uploading apply to them.
+
 ## 1) Run the app
 
 1. Check `README.md` for the current way to start the app. At the time of writing, `pnpm install` then `moon run frontend:dev` starts the Vite dev server.
