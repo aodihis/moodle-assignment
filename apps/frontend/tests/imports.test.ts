@@ -71,4 +71,14 @@ describe('attempt', () => {
       [{ busy: false, error: 'No connection' }],
     ]);
   });
+
+  it('reports a thrown value that is not an Error as text', async () => {
+    const report = vi.fn();
+
+    await attempt(async () => {
+      throw 'Offline';
+    }, report);
+
+    expect(report).toHaveBeenLastCalledWith({ busy: false, error: 'Offline' });
+  });
 });

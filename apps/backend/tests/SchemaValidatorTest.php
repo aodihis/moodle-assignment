@@ -21,9 +21,13 @@ final class SchemaValidatorTest extends TestCase
             $validator->assertValid('examples/create-example.request', new stdClass());
             self::fail('Expected a ValidationException');
         } catch (ValidationException $exception) {
-            self::assertEquals(
-                $validator->validate('examples/create-example.request', new stdClass()),
-                $exception->errors
+            self::assertSame(
+                ['required', 'required'],
+                array_map(static fn($error) => $error->keyword, $exception->errors)
+            );
+            self::assertEqualsCanonicalizing(
+                ['/email', '/name'],
+                array_map(static fn($error) => $error->path, $exception->errors)
             );
         }
     }

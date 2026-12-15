@@ -69,6 +69,18 @@ describe('pages', () => {
     expect(fetch).toHaveBeenCalledWith('/api/imports', expect.objectContaining({ method: 'POST' }));
   });
 
+  it('shows the name of the chosen file, and none once the choice is cleared', async () => {
+    stubApi();
+    open('/');
+    const input = (await screen.findByLabelText('CSV file')) as HTMLInputElement;
+
+    fireEvent.change(input, { target: { files: [new File(['x'], 'people.csv')] } });
+    expect(await screen.findByText('people.csv')).toBeDefined();
+
+    fireEvent.change(input, { target: { files: [] } });
+    expect(await screen.findByText('No file chosen')).toBeDefined();
+  });
+
   it('says why an upload was refused', async () => {
     const error = { code: 'invalid_file', message: 'A column is missing.', details: [] };
     stubApi(Response.json({ error }, { status: 422 }));
