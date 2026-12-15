@@ -57,9 +57,12 @@ final class ImportCsvReaderTest extends TestCase
         self::assertSame('say "hi"', $records[5]['source_updated_at'] ?? null);
     }
 
-    public function testKeepsALineOfNulBytesAsAMalformedRecord(): void
+    public function testKeepsALineOfNulBytesOrACutOffRecordAsMalformed(): void
     {
-        self::assertSame([1 => null], $this->records(self::HEADER . "\n\0\0\0\n"));
+        self::assertSame(
+            [1 => null, 2 => null],
+            $this->records(self::HEADER . "\n\0\0\0\na@b.c,Ann,Lee,C1,stu")
+        );
     }
 
     public function testAHeaderAloneHasNoRecords(): void
@@ -76,6 +79,18 @@ final class ImportCsvReaderTest extends TestCase
             'Missing columns: status'
         ];
         yield 'a column twice' => [self::HEADER . ',email', 'Repeated columns: email'];
+        yield 'semicolons' => [
+            str_replace(',', replace: ';', subject: self::HEADER) . "\na@b.c;1;2;3;4;5;6;7;8\n",
+            'Only commas separate columns'
+        ];
+        yield 'a pdf' => [
+            "%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF",
+            'Missing columns'
+        ];
+        yield 'a zip, such as an xlsx' => [
+            "PK\x03\x04\x14\0\x06\0\x08\0\0\0!\0\xFF\xFE\n\0\0\0",
+            'Missing columns'
+        ];
         yield 'unclosed quote' => [
             self::HEADER . "\n\"a,2,3,4,5,6,7,8,9\n1,2,3,4,5,6,7,8,9\n",
             'not closed properly'
