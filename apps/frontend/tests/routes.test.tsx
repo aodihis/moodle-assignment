@@ -65,6 +65,43 @@ describe('routes', () => {
     expect(html).toContain(`href="/api/imports/${id}/rejects.csv"`);
   });
 
+  it('shows only the columns an import reads', async () => {
+    const withNotes = {
+      ...page,
+      columns: ['email', 'notes', 'role'],
+      rows: [{ ...page.rows[0], cells: ['ada@example.com', 'call her', 'teacher'] }],
+    };
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => Response.json(url.includes('/rows') ? withNotes : preview)),
+    );
+
+    const html = await render(`/imports/${id}`);
+
+    expect(html).toContain('ada@example.com');
+    expect(html).not.toContain('notes');
+    expect(html).not.toContain('call her');
+  });
+
+  it('shows every cell of a row that does not match the header', async () => {
+    const misaligned = {
+      ...page,
+      columns: ['email', 'notes', 'role'],
+      rows: [{ ...page.rows[0], cells: ['ada@example.com', 'call', 'her', 'teacher'] }],
+    };
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => Response.json(url.includes('/rows') ? misaligned : preview)),
+    );
+
+    const html = await render(`/imports/${id}`);
+
+    expect(html).toContain('>call<');
+    expect(html).toContain('>her<');
+  });
+
   it('asks for the filter and page of the address, and links to the pages beside it', async () => {
     const fetch = stubApi();
 

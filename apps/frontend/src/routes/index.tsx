@@ -11,6 +11,7 @@ export const Route = createFileRoute('/')({
 function UploadPage() {
   const navigate = useNavigate();
   const [status, setStatus] = useState(idle);
+  const [fileName, setFileName] = useState('');
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,9 +33,20 @@ function UploadPage() {
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col items-start gap-3">
-        <label className="flex flex-col gap-1 font-medium">
-          CSV file
-          <input type="file" name="file" accept=".csv,text/csv" required className="font-normal" />
+        <label className="flex cursor-pointer items-center gap-3">
+          <input
+            type="file"
+            name="file"
+            accept=".csv,text/csv"
+            required
+            aria-label="CSV file"
+            className="peer sr-only"
+            onChange={(event) => setFileName(event.target.files?.[0]?.name ?? '')}
+          />
+          <span className="rounded border border-slate-400 bg-white px-4 py-2 font-medium hover:bg-slate-100 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-slate-900">
+            Choose CSV file
+          </span>
+          <span className="text-slate-600">{fileName || 'No file chosen'}</span>
         </label>
 
         <Button type="submit" disabled={status.busy}>
