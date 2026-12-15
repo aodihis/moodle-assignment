@@ -99,6 +99,7 @@ export interface ImportDataChanged {
 export interface ImportPreview {
   revision: number;
   id: string;
+  applied: boolean;
   rows: number;
   counts: {
     action: 'create' | 'update' | 'unchanged' | 'skip' | 'conflict';
@@ -195,6 +196,7 @@ export interface ImportRows {
     };
   }[];
   page: number;
+  size: number;
   total: number;
 }
 

@@ -19,9 +19,10 @@ final readonly class Router
 {
     private const string PATH =
         '#^/api/imports(?:/(?<id>[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})'
-            . '/(?<action>rows|apply|rejects\.csv))?\z#';
+            . '(?:/(?<action>rows|apply|rejects\.csv))?)?\z#';
     private const array METHODS = [
         'upload' => 'POST',
+        'preview' => 'GET',
         'rows' => 'GET',
         'apply' => 'POST',
         'rejects.csv' => 'GET'
@@ -56,8 +57,8 @@ final readonly class Router
             return $this->error(404, 'not_found', 'There is nothing at this address.');
         }
 
-        $action = $route['action'] ?? 'upload';
         $id = $route['id'] ?? '';
+        $action = $route['action'] ?? ($id === '' ? 'upload' : 'preview');
 
         if ($method !== self::METHODS[$action]) {
             return $this->error(
@@ -70,6 +71,7 @@ final readonly class Router
         try {
             return match ($action) {
                 'upload' => $this->upload($files),
+                'preview' => $this->json(200, $this->service->summarise($id)),
                 'rows' => $this->rows($id, $query),
                 'apply' => $this->apply($id, $query),
                 default => $this->rejects($id)

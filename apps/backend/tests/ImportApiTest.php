@@ -26,6 +26,21 @@ final class ImportApiTest extends ApiTestCase
         self::assertSame(0, $this->stored());
     }
 
+    public function testGivesAPreviewAgainByItsId(): void
+    {
+        $this->migrate();
+        $uploaded = $this->upload($this->row('ada@example.com'), $this->row('bad-email'));
+
+        $response = $this->send('GET', "/api/imports/{$uploaded->id}");
+
+        self::assertEquals($uploaded, $this->checked(200, 'imports/preview', $response));
+        self::assertFalse($uploaded->applied);
+        $this->applyOf($uploaded->id);
+        $applied = $this->send('GET', "/api/imports/{$uploaded->id}");
+        self::assertTrue($this->checked(200, 'imports/preview', $applied)->applied);
+        $this->assertError(404, 'not_found', $this->send('GET', '/api/imports/' . self::UNKNOWN));
+    }
+
     public function testPagesAndFiltersTheRowsOfAPreview(): void
     {
         $this->migrate();

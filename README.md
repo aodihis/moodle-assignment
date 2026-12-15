@@ -69,6 +69,7 @@ curl -F file=@enrolments.csv http://127.0.0.1:8000/api/imports
 | Request | Does |
 |---|---|
 | `POST /api/imports` | Takes a CSV as the multipart field `file`, keeps its rows and returns an `id` with counts. Imports nothing |
+| `GET /api/imports/{id}` | The `id`, `revision`, counts and whether it was `applied`, shaped as the upload's answer |
 | `GET /api/imports/{id}/rows` | 50 rows a page, filtered by `action`, `reason` and `page`. Updates show old and new values |
 | `POST /api/imports/{id}/apply?revision=` | Imports, and returns counts and whether it waited for another import. `revision` is the one of the preview that was reviewed. If any row would now do something else, or the revision is old, imports nothing and answers 409 `data_changed`, shaped as `imports/changed`. A second apply answers 409 `already_applied` |
 | `GET /api/imports/{id}/rejects.csv` | The invalid and conflict rows, with `line`, `reason` and the file's columns |
