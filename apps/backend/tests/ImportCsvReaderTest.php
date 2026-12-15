@@ -70,7 +70,7 @@ final class ImportCsvReaderTest extends TestCase
         self::assertSame([], $this->records(self::HEADER));
     }
 
-    /** @return iterable<string, array{string, string}> */
+    /** @return iterable<string, array{string, string, 2?: string}> */
     public static function brokenFiles(): iterable
     {
         yield 'empty' => ['', 'Missing columns: email, first_name'];
@@ -82,6 +82,11 @@ final class ImportCsvReaderTest extends TestCase
         yield 'semicolons' => [
             str_replace(',', replace: ';', subject: self::HEADER) . "\na@b.c;1;2;3;4;5;6;7;8\n",
             'Only commas separate columns'
+        ];
+        yield 'a semicolon in one of several columns' => [
+            str_replace(',status', replace: ',notes;misc', subject: self::HEADER),
+            'Missing columns: status',
+            'semicolons'
         ];
         yield 'a pdf' => [
             "%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF",
@@ -110,12 +115,18 @@ final class ImportCsvReaderTest extends TestCase
     }
 
     #[DataProvider('brokenFiles')]
-    public function testFailsAFileItCannotTrust(string $csv, string $message): void
-    {
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage($message);
-
-        $this->records($csv);
+    public function testFailsAFileItCannotTrust(
+        string $csv,
+        string $message,
+        string $notSaid = "\0"
+    ): void {
+        try {
+            $this->records($csv);
+            self::fail('The file should be refused.');
+        } catch (RuntimeException $e) {
+            self::assertStringContainsString($message, $e->getMessage());
+            self::assertStringNotContainsString($notSaid, $e->getMessage());
+        }
     }
 
     public function testFailsAFileThatIsNotThere(): void

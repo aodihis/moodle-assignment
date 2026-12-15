@@ -63,7 +63,7 @@ final class CsvReader
         $missing = array_diff(self::COLUMNS, $names);
 
         if ($missing !== []) {
-            $hint = str_contains(implode('', $names), ';')
+            $hint = count($names) === 1 && str_contains($names[0], ';')
                 ? '. Only commas separate columns; this file uses semicolons.'
                 : '';
 
