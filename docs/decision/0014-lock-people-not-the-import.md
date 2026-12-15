@@ -22,10 +22,7 @@ write between classifying and saving. Applies of files with different people wai
   two applies of one preview at once give one write and one 409.
 - The CLI takes the locks after staging the file and before classifying it, in the same way.
 - Classifying after the locks sees what any earlier apply of the same people committed, so a row
-  older than the stored one, or tied with it, is skipped. Nothing in `people` or `enrolments` is
-  locked as a table.
-- A tie on a person's names, with the same time and other names, keeps the stored names. The row is
-  not skipped for it: its enrolment is still written, and its reason stays `ok`.
+  older than the stored one is skipped. Nothing in `people` or `enrolments` is locked as a table.
 - Everything else of 0009 still holds: a request naming an older revision, or a classification that
   differs from the preview, writes nothing and answers 409 `data_changed`.
 

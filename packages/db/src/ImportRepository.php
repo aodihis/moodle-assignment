@@ -29,10 +29,6 @@ final readonly class ImportRepository
                         THEN 'stale_source'
                     WHEN v.line > v.first_line THEN 'duplicate_in_file'
                     WHEN e.source_updated_at > v.source_updated_at THEN 'stale_source'
-                    WHEN e.source_updated_at = v.source_updated_at
-                        AND (e.role, e.starts_at, e.ends_at, e.status)
-                            IS DISTINCT FROM (v.role, v.starts_at, v.ends_at, v.status)
-                        THEN 'same_time_different_data'
                 END AS rejection,
                 e.email IS NULL AS missing,
                 (e.role, e.starts_at, e.ends_at, e.status, e.source_updated_at)
@@ -53,7 +49,7 @@ final readonly class ImportRepository
             ) n
             LEFT JOIN people p USING (email)
             WHERE p.email IS NULL
-                OR n.source_updated_at > p.source_updated_at
+                OR n.source_updated_at >= p.source_updated_at
                 AND (n.first_name, n.last_name, n.source_updated_at)
                     IS DISTINCT FROM (p.first_name, p.last_name, p.source_updated_at)
         )

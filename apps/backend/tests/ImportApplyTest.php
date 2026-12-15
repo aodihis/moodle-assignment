@@ -78,7 +78,7 @@ final class ImportApplyTest extends ImportTestCase
         self::assertSame('ada@example.com MATH teacher 2026-02-28 11:00', $this->enrolments()[0]);
     }
 
-    public function testKeepsTheEarlierRowWhenTheSourceTimeIsTheSame(): void
+    public function testTakesTheFileWhenTheSourceTimeIsTheSame(): void
     {
         $this->apply($this->row('ada@example.com'));
 
@@ -87,11 +87,11 @@ final class ImportApplyTest extends ImportTestCase
             $this->row('ada@example.com', 'PHYS', last: 'King')
         );
 
-        self::assertSame(['skip same_time_different_data', 'create ok'], $done);
-        self::assertSame(['ada@example.com Lovelace'], $this->people());
+        self::assertSame(['update ok', 'create ok'], $done);
+        self::assertSame(['ada@example.com King'], $this->people());
         self::assertSame(
             [
-                'ada@example.com MATH student 2025-12-31 11:00',
+                'ada@example.com MATH teacher 2025-12-31 11:00',
                 'ada@example.com PHYS student 2025-12-31 11:00'
             ],
             $this->enrolments()

@@ -95,7 +95,7 @@ that would do, and changes nothing. An import needs the tables, so run `create-s
 run works without them. The path is read inside the container, where the repository is `/app` and the
 working folder is `apps/backend`.
 
-Imports may run at once. Only imports of the same people wait for each other. When a row has the same `source_updated_at` as the stored one but other values, it is skipped as `same_time_different_data`: the earlier import wins.
+Imports may run at once. Only imports of the same people wait for each other. A row with the same `source_updated_at` as the stored one but other values is an update, because the file is the source of truth.
 
 ```sh
 docker compose run --rm api php bin/sync import --file /app/enrolments.csv
