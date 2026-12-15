@@ -135,7 +135,7 @@ const IMPORTED_COLUMNS = [
   'source_updated_at',
 ];
 
-/** One page of rows, with the values an update would overwrite. Columns an import does not read are left out. */
+/** One page of rows, with the values an update would overwrite. Columns an import does not read are left out, unless a row does not match the header. */
 function Rows({ id, page }: { id: string; page: ImportRows }) {
   const shownColumns = page.columns
     .map((column, index) => ({ column: column.trim(), index }))
@@ -177,9 +177,12 @@ function Rows({ id, page }: { id: string; page: ImportRows }) {
                     </div>
                   ))}
                 </td>
-                {shownColumns.map(({ index }) => (
+                {(cells.length === page.columns.length
+                  ? shownColumns.map(({ index }) => cells[index])
+                  : cells
+                ).map((cell, index) => (
                   <td key={index} className="px-2 py-1">
-                    {cells[index]}
+                    {cell}
                   </td>
                 ))}
               </tr>
