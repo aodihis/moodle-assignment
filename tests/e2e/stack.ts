@@ -51,7 +51,6 @@ export async function startStack() {
   docker(...psql, `DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);
   docker(...psql, `CREATE DATABASE ${database}`);
   docker('rm', '-f', container);
-  docker('compose', 'run', '--rm', '-T', ...api, 'php', 'bin/sync', 'create-schema');
   docker('compose', 'run', '-d', '--name', container, '-p', '127.0.0.1:8001:8000', ...api);
 
   const ui = spawn(
