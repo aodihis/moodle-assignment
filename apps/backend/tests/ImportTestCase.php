@@ -90,6 +90,11 @@ abstract class ImportTestCase extends DatabaseTestCase
         return new Service(new ImportRepository($connection), new PreviewRepository($connection));
     }
 
+    protected function stored(): mixed
+    {
+        return $this->connect(self::DATABASE)->fetchOne('SELECT count(*) FROM enrolments');
+    }
+
     /**
      * Imports rows the way the command line does.
      *

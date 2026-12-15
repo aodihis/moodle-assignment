@@ -110,6 +110,19 @@ creates the tables, and `docker compose up` already runs it.
 The exit code is 0 when done, even with rejected rows, 1 on a file or database failure and 2 on bad
 arguments. Errors go to standard error, so `--format=json` output stays exact.
 
+## MCP server
+
+The API server also speaks the Model Context Protocol over Streamable HTTP, at
+http://127.0.0.1:8000/mcp, built on the official PHP SDK (`mcp/sdk`). It has two tools, and each
+takes a `path`, read inside the container:
+
+- `preview_import` changes nothing. It returns the row counts by action and reason, and a `token`.
+- `apply_import` takes the `path` and that `token`. It refuses without a token from a preview of the
+  same file, if the file has changed since, or if the data changed since the preview.
+
+For Claude Code: `claude mcp add --transport http enrolment-sync http://127.0.0.1:8000/mcp`.
+Like the rest of the API it has no login, so it is published on this machine only.
+
 ## Web UI
 
 `docker compose up` serves it at http://localhost:5173. To work on it with hot reload, run Vite on the host instead:
