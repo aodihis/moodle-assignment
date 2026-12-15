@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/common/import-reason.schema.json",
+  "enum": [
+    "ok",
+    "missing_field",
+    "invalid_email",
+    "bad_date",
+    "ends_before_start",
+    "role_conflict_in_file",
+    "stale_source",
+    "duplicate_in_file"
+  ]
+}

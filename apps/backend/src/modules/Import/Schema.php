@@ -6,10 +6,12 @@ namespace App\Modules\Import;
 
 use App\Contract\SchemaValidator;
 use App\Contract\ValidationError;
+use App\Contract\ValidationException;
 use App\Helpers\AucklandTime;
 use DateTimeInterface;
+use RuntimeException;
 
-/** Checks a CSV record and builds its row, or names why it is rejected. */
+/** The module's input: uploads, CSV records and the query of a preview's rows. */
 final readonly class Schema
 {
     private SchemaValidator $validator;
@@ -20,6 +22,65 @@ final readonly class Schema
     {
         $this->validator = new SchemaValidator();
         $this->normaliser = new Normaliser();
+    }
+
+    /**
+     * @param array<array-key, mixed> $files as PHP fills `$_FILES`
+     *
+     * @return string where the uploaded file is
+     *
+     * @throws Refusal
+     */
+    public function upload(array $files): string
+    {
+        $error = $files['file']['error'] ?? UPLOAD_ERR_NO_FILE;
+
+        if ($error === UPLOAD_ERR_INI_SIZE) {
+            throw new Refusal('file_too_large', 'The file is larger than the server allows.');
+        }
+
+        if (in_array($error, [UPLOAD_ERR_NO_TMP_DIR, UPLOAD_ERR_CANT_WRITE], strict: true)) {
+            throw new RuntimeException("The upload could not be saved, error {$error}.");
+        }
+
+        if ($error !== UPLOAD_ERR_OK) {
+            throw new Refusal('invalid_file', 'Send one CSV file as the multipart field "file".');
+        }
+
+        return (string) $files['file']['tmp_name'];
+    }
+
+    /**
+     * @param array<array-key, mixed> $query
+     *
+     * @return int the revision of the preview that was reviewed
+     *
+     * @throws ValidationException
+     */
+    public function applyQuery(array $query): int
+    {
+        $this->validator->assertValid('imports/apply.request', (object) $query);
+
+        /** @var array{revision: string} $query */
+        return (int) $query['revision'];
+    }
+
+    /**
+     * @param array<array-key, mixed> $query
+     *
+     * @return array{array<string, string>, int} the filter and the page number
+     *
+     * @throws ValidationException
+     */
+    public function rowsQuery(array $query): array
+    {
+        $this->validator->assertValid('imports/rows.request', (object) $query);
+
+        /** @var array<string, string> $query */
+        $page = (int) ($query['page'] ?? 1);
+        unset($query['page']);
+
+        return [$query, $page];
     }
 
     /**

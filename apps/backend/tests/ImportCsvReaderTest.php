@@ -116,6 +116,9 @@ final class ImportCsvReaderTest extends TestCase
     {
         file_put_contents($this->path, $csv);
 
-        return iterator_to_array(new CsvReader()->records($this->path));
+        return array_map(
+            static fn(array $read): ?array => $read[1],
+            iterator_to_array(new CsvReader()->records($this->path))
+        );
     }
 }

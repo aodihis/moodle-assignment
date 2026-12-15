@@ -27,11 +27,24 @@ services:
       DB_USER: ${DB_USER:-sync}
       DB_PASSWORD: ${DB_PASSWORD:-sync}
       DB_NAME: ${DB_NAME:-sync}
+      # The built-in server answers one request at a time without workers.
+      PHP_CLI_SERVER_WORKERS: "4"
     depends_on:
       db:
         condition: service_healthy
-    # Replace with the command that serves your API.
-    command: ["php", "-v"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    command:
+      [
+        "php",
+        "-d", "upload_max_filesize=256M",
+        "-d", "post_max_size=0",
+        "-d", "max_execution_time=0",
+        "-d", "display_errors=0",
+        "-d", "display_startup_errors=0",
+        "-S", "0.0.0.0:8000",
+        "bin/server.php",
+      ]
 
   web:
     image: node:22

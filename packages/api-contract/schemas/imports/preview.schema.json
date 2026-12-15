@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/imports/preview.schema.json",
+  "title": "ImportPreview",
+  "description": "An uploaded file, and what applying it would do.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["revision", "id", "rows", "counts"],
+  "properties": {
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "id": {
+      "$ref": "../common/uuid.schema.json"
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "counts": {
+      "$ref": "../common/import-counts.schema.json"
+    }
+  }
+}

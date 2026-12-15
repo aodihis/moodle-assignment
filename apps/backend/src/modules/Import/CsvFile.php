@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Modules\Import;
 
-use RuntimeException;
-
 /** Reads CSV records, skipping blank lines and refusing text it cannot split safely. */
 final readonly class CsvFile
 {
@@ -22,7 +20,7 @@ final readonly class CsvFile
         $file = is_file($path) && is_readable($path) ? fopen($path, mode: 'rb') : false;
 
         if ($file === false) {
-            throw new RuntimeException("Cannot read the file: {$path}");
+            throw new Refusal('invalid_file', "Cannot read the file: {$path}");
         }
 
         if (fread($file, length: 3) !== "\u{FEFF}") {
@@ -59,13 +57,16 @@ final readonly class CsvFile
         $length = (int) ftell($this->file) - $start;
 
         if ($length > self::MAX_RECORD_BYTES) {
-            throw new RuntimeException('Malformed CSV: a record is longer than 1 MB.');
+            throw new Refusal('invalid_file', 'Malformed CSV: a record is longer than 1 MB.');
         }
 
         $text = (string) stream_get_contents($this->file, $length, $start);
 
         if (preg_match(self::RECORD, $text) !== 1) {
-            throw new RuntimeException('Malformed CSV: a quoted value is not closed properly.');
+            throw new Refusal(
+                'invalid_file',
+                'Malformed CSV: a quoted value is not closed properly.'
+            );
         }
 
         return array_map(strval(...), $cells);

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/common/import-counts.schema.json",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["action", "reason", "count"],
+    "properties": {
+      "action": {
+        "$ref": "import-action.schema.json"
+      },
+      "reason": {
+        "$ref": "import-reason.schema.json"
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 1
+      }
+    }
+  }
+}

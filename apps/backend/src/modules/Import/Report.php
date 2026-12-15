@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Import;
 
-/** Writes classified rows for the command line, one at a time. */
+/** Writes classified rows for the command line or `rejects.csv`, one at a time. */
 final readonly class Report
 {
     /**
@@ -53,5 +53,27 @@ final readonly class Report
 
         $total = array_sum($counts);
         fwrite($out, "Rows: {$total}. {$closing}\n");
+    }
+
+    /**
+     * Writes the line and reason first, so that they line up on a row with too many or too few cells.
+     *
+     * @param list<string>                                                    $header
+     * @param iterable<array{line: int, reason: string, cells: list<string>}> $rows
+     * @param resource                                                        $out
+     */
+    public function rejects(array $header, iterable $rows, mixed $out): void
+    {
+        fputcsv($out, ['line', 'reason', ...array_map($this->inert(...), $header)], escape: '');
+
+        foreach ($rows as ['line' => $line, 'reason' => $reason, 'cells' => $cells]) {
+            fputcsv($out, [$line, $reason, ...array_map($this->inert(...), $cells)], escape: '');
+        }
+    }
+
+    /** Stops a spreadsheet from running a value as a formula. */
+    private function inert(string $value): string
+    {
+        return preg_match('/^[=+\-@\t\r]/', $value) === 1 ? "'{$value}" : $value;
     }
 }

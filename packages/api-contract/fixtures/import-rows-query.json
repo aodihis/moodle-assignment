@@ -1,0 +1,50 @@
+[
+  {
+    "name": "accepts a filtered page of rows",
+    "schema": "imports/rows.request",
+    "data": {
+      "action": "skip",
+      "reason": "bad_date",
+      "page": "2"
+    },
+    "errors": []
+  },
+  {
+    "name": "reports every bad rows query value",
+    "schema": "imports/rows.request",
+    "data": {
+      "action": "delete",
+      "page": "0",
+      "sort": "line"
+    },
+    "errors": [
+      {
+        "path": "/action",
+        "keyword": "enum",
+        "message": "Must be one of the allowed values."
+      },
+      {
+        "path": "/page",
+        "keyword": "pattern",
+        "message": "Has an invalid format."
+      },
+      {
+        "path": "/sort",
+        "keyword": "additionalProperties",
+        "message": "This field is not allowed."
+      }
+    ]
+  },
+  {
+    "name": "requires the reviewed revision to apply",
+    "schema": "imports/apply.request",
+    "data": {},
+    "errors": [
+      {
+        "path": "/revision",
+        "keyword": "required",
+        "message": "This field is required."
+      }
+    ]
+  }
+]

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests;
 
-use App\Db\ImportRepository;
 use App\Db\Migrations;
-use App\Modules\Import\Service;
 
 /** What a dry run says about each row. */
 final class ImportDryRunTest extends ImportTestCase
@@ -141,8 +139,7 @@ final class ImportDryRunTest extends ImportTestCase
     private function dryRun(string ...$rows): array
     {
         $this->write(...$rows);
-        $service = new Service(new ImportRepository($this->connect(self::DATABASE)));
 
-        return $this->outcomes($service->dryRun($this->path));
+        return $this->outcomes($this->service()->dryRun($this->path));
     }
 }

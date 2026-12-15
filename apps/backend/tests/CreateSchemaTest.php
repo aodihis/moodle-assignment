@@ -22,7 +22,10 @@ final class CreateSchemaTest extends DatabaseTestCase
             "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename"
         );
 
-        self::assertSame(['doctrine_migration_versions', 'enrolments', 'people'], $tables);
+        self::assertSame(
+            ['doctrine_migration_versions', 'enrolments', 'import_rows', 'imports', 'people'],
+            $tables
+        );
     }
 
     public function testAllowsOneEnrolmentPerEmailAndCourse(): void

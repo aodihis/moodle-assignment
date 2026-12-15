@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/imports/result.schema.json",
+  "title": "ImportResult",
+  "description": "What applying an import did, and whether it had to wait for another one.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rows", "counts", "waited"],
+  "properties": {
+    "rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "counts": {
+      "$ref": "../common/import-counts.schema.json"
+    },
+    "waited": {
+      "type": "boolean"
+    }
+  }
+}
