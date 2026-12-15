@@ -99,7 +99,7 @@ abstract class DatabaseTestCase extends TestCase
     }
 
     /** Returns once a session of this database is waiting for a lock. */
-    protected function awaitLockWait(DbalConnection $watcher): void
+    protected function awaitLockWait(DbalConnection $watcher, int $waiters = 1): void
     {
         $deadline = time() + 10;
 
@@ -107,9 +107,9 @@ abstract class DatabaseTestCase extends TestCase
             $watcher->fetchOne(
                 "SELECT count(*) FROM pg_stat_activity
                 WHERE datname = current_database() AND wait_event_type = 'Lock'"
-            ) === 0
+            ) < $waiters
         ) {
-            self::assertLessThan($deadline, time(), 'Nothing waited for a lock');
+            self::assertLessThan($deadline, time(), 'Too few waited for a lock');
             usleep(10_000);
         }
     }
