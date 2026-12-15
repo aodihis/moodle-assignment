@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contracts.local/imports/rows.request.schema.json",
+  "title": "ImportRowsQuery",
+  "description": "The query string that filters and pages a preview's rows.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "$ref": "../common/import-action.schema.json"
+    },
+    "reason": {
+      "$ref": "../common/import-reason.schema.json"
+    },
+    "page": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,8}$"
+    }
+  }
+}

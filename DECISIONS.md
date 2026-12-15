@@ -90,8 +90,11 @@ enrolment. The old enrolment stays, because nothing in the file says which one t
 | An import starts while another is running | It says so, waits, then runs, so nobody has to guess when to retry |
 | Nothing says whether an import runs in the request or in the background | In the request, with no queue. A job queue is the next step if large files prove too slow |
 | CLI exit codes | 0 done, even with rejected rows; 1 file or database failure; 2 bad arguments |
+| What the web keeps between preview and apply | The rows, in PostgreSQL, under a random import id. Nothing deletes them yet |
+| Which old and new values a preview shows | Only those the import would overwrite, with times in Auckland |
+| The same preview is applied twice | Allowed, and classified again, so the second time changes nothing |
 | Which rows go in `rejects.csv` | Invalid and conflict rows |
-| Columns of `rejects.csv` | The original columns plus `line` and `reason` |
+| Columns of `rejects.csv` | `line` and `reason`, then the original columns, so they line up on a row with too many or too few fields |
 | A spreadsheet runs values in `rejects.csv` that start with `=`, `+`, `-`, `@`, a tab or a carriage return as formulas | Write the values untrimmed, as read from the file, and prefix those with `'` |
 
 ## Scope

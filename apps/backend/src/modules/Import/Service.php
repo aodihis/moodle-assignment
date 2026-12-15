@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Import;
 
 use App\Db\ImportRepository;
+use App\Db\PreviewRepository;
 use Closure;
 use Generator;
 use RuntimeException;
@@ -12,17 +13,15 @@ use RuntimeException;
 /** Imports a CSV file, or says what importing it would do. */
 final readonly class Service
 {
-    private const int BATCH_ROWS = 1000;
+    private const int PAGE_ROWS = 50;
 
-    private CsvReader $reader;
-
-    private Schema $schema;
+    private Staging $staging;
 
     public function __construct(
-        private ImportRepository $repository
+        private ImportRepository $repository,
+        private PreviewRepository $previews
     ) {
-        $this->reader = new CsvReader();
-        $this->schema = new Schema();
+        $this->staging = new Staging($repository);
     }
 
     /**
@@ -35,7 +34,7 @@ final readonly class Service
     public function dryRun(string $path): Generator
     {
         return $this->repository->rolledBack(function () use ($path): Generator {
-            $this->classify($path);
+            $this->staging->load($path);
 
             yield from $this->repository->classified();
         });
@@ -48,44 +47,134 @@ final readonly class Service
      *
      * @return Generator<int, array{line: int, action: string, reason: string}> what was done, in file order
      *
-     * @throws RuntimeException when the database has no tables, or the file cannot be read as a whole
+     * @throws Refusal
+     * @throws RuntimeException when the file cannot be read as a whole
      */
     public function apply(string $path, Closure $waiting): Generator
     {
-        if (!$this->repository->hasTables()) {
-            throw new RuntimeException(
-                'The database has no tables. Run: php bin/sync create-schema'
-            );
-        }
+        $this->requireTables();
 
         $this->repository->transaction(function () use ($path, $waiting): void {
             $this->repository->lock($waiting);
-            $this->classify($path);
+            $this->staging->load($path);
             $this->repository->save();
         });
 
         return $this->repository->classified();
     }
 
-    private function classify(string $path): void
+    /**
+     * Keeps a file's rows, and what each would do, without importing them.
+     *
+     * @return array{id: string, rows: int, counts: list<array{action: string, reason: string, count: int}>}
+     *
+     * @throws Refusal
+     * @throws RuntimeException when the file cannot be read as a whole
+     */
+    public function preview(string $path): array
     {
-        $this->repository->createStaging();
-        $batch = [];
+        $this->requireTables();
 
-        foreach ($this->reader->records($path) as $line => $record) {
-            $row = $this->schema->row($record);
-            $batch[] = ['line' => $line, ...(is_string($row) ? ['reason' => $row] : $row)];
+        $id = $this->repository->transaction(fn(): string => $this->previews->keep($this->staging->loadWithCells(
+            $path
+        )));
 
-            if (count($batch) === self::BATCH_ROWS) {
-                $this->repository->stage($batch);
-                $batch = [];
-            }
+        return ['id' => $id, ...$this->summary($id)];
+    }
+
+    /**
+     * Imports a previewed file. It is classified again, because data may have changed since.
+     *
+     * @param Closure(): void $waiting called when another import has to finish first
+     *
+     * @return array{rows: int, counts: list<array{action: string, reason: string, count: int}>} what
+     *                                                                                          was done
+     *
+     * @throws Refusal
+     */
+    public function applyPreview(string $id, Closure $waiting): array
+    {
+        $this->header($id);
+
+        return $this->repository->transaction(function () use ($id, $waiting): array {
+            $this->repository->lock($waiting);
+            $this->repository->createStaging();
+            $this->previews->restage($id);
+            $this->repository->classify();
+            $this->previews->record($id);
+            $this->repository->save();
+
+            return $this->summary($id);
+        });
+    }
+
+    /**
+     * @param array<string, string> $filter column to value, of `action` and `reason`
+     *
+     * @return array{columns: list<string>, rows: list<array<string, mixed>>, page: int, total: int}
+     *
+     * @throws Refusal
+     */
+    public function rows(string $id, array $filter, int $page): array
+    {
+        $columns = $this->header($id);
+
+        [$total, $rows] = $this->previews->rows(
+            $id,
+            $filter,
+            self::PAGE_ROWS,
+            ($page - 1) * self::PAGE_ROWS
+        );
+
+        return ['columns' => $columns, 'rows' => $rows, 'page' => $page, 'total' => $total];
+    }
+
+    /**
+     * The rows of an import that are invalid or in conflict, with their values as read.
+     *
+     * @return array{list<string>, Generator<int, array{line: int, reason: string, cells: list<string>}>}
+     *                                                                        the header and the rows
+     *
+     * @throws Refusal
+     */
+    public function rejects(string $id): array
+    {
+        return [$this->header($id), $this->previews->rejects($id)];
+    }
+
+    /** @throws Refusal */
+    private function requireTables(): void
+    {
+        if (!$this->repository->hasTables()) {
+            throw new Refusal(
+                'tables_missing',
+                'The database tables are missing or out of date. Run: php bin/sync create-schema'
+            );
         }
+    }
 
-        if ($batch !== []) {
-            $this->repository->stage($batch);
-        }
+    /**
+     * @return list<string> the columns of the file an import was made from
+     *
+     * @throws Refusal
+     */
+    private function header(string $id): array
+    {
+        $this->requireTables();
 
-        $this->repository->classify();
+        return (
+            $this->previews->header($id) ?? throw new Refusal(
+                'not_found',
+                'There is no such import.'
+            )
+        );
+    }
+
+    /** @return array{rows: int, counts: list<array{action: string, reason: string, count: int}>} */
+    private function summary(string $id): array
+    {
+        $counts = $this->previews->counts($id);
+
+        return ['rows' => (int) array_sum(array_column($counts, 'count')), 'counts' => $counts];
     }
 }

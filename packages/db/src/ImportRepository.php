@@ -123,11 +123,15 @@ final readonly class ImportRepository
     /**
      * Commits what the work did, or nothing when it throws.
      *
-     * @param Closure(): void $work
+     * @template T
+     *
+     * @param Closure(): T $work
+     *
+     * @return T
      */
-    public function transaction(Closure $work): void
+    public function transaction(Closure $work): mixed
     {
-        $this->connection->transactional($work);
+        return $this->connection->transactional($work);
     }
 
     /**
@@ -149,7 +153,14 @@ final readonly class ImportRepository
 
     public function hasTables(): bool
     {
-        return $this->connection->createSchemaManager()->tablesExist(['people', 'enrolments']);
+        return $this->connection
+            ->createSchemaManager()
+            ->tablesExist([
+                'people',
+                'enrolments',
+                'imports',
+                'import_rows'
+            ]);
     }
 
     /**
@@ -174,14 +185,28 @@ final readonly class ImportRepository
                 starts_at timestamptz,
                 ends_at timestamptz,
                 status text,
-                source_updated_at timestamptz
+                source_updated_at timestamptz,
+                cells jsonb
             ) ON COMMIT DROP
             SQL);
     }
 
-    /** @param non-empty-list<array<string, int|string>> $rows each has a line, then a reason or the fields */
+    /**
+     * Cells are stored as base64, because a file may hold bytes that PostgreSQL text cannot.
+     *
+     * @param non-empty-list<array<string, int|string|list<string>>> $rows each has a line, then a
+     *                                                                   reason or the fields
+     */
     public function stage(array $rows): void
     {
+        foreach ($rows as &$row) {
+            if (!is_array($row['cells'] ?? null)) {
+                continue;
+            }
+
+            $row['cells'] = array_map(base64_encode(...), $row['cells']);
+        }
+
         $this->connection->executeStatement('INSERT INTO staged SELECT * FROM json_populate_recordset(NULL::staged, ?)', [json_encode(
             $rows,
             JSON_THROW_ON_ERROR

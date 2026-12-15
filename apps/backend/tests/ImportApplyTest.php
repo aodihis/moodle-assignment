@@ -6,7 +6,6 @@ namespace App\Tests;
 
 use App\Db\ImportRepository;
 use App\Db\Migrations;
-use App\Modules\Import\Service;
 
 /** What applying a file stores. */
 final class ImportApplyTest extends ImportTestCase
@@ -110,17 +109,6 @@ final class ImportApplyTest extends ImportTestCase
         unlink($older);
         self::assertSame(['ada@example.com King'], $this->people());
         self::assertSame(['ada@example.com MATH student 2026-01-31 11:00'], $this->enrolments());
-    }
-
-    /** @return list<string> the action and reason of each row */
-    private function apply(string ...$rows): array
-    {
-        Migrations::migrate($this->connect(self::DATABASE));
-        $this->write(...$rows);
-        $service = new Service(new ImportRepository($this->connect(self::DATABASE)));
-        $done = $service->apply($this->path, static function (): void {});
-
-        return $this->outcomes($done);
     }
 
     /** @return list<mixed> */

@@ -23,9 +23,11 @@ final class CsvReader
     ];
 
     /**
-     * Keys count records after the header. A record with the wrong number of fields is null.
+     * Keys count records after the header. Each is its cells as read, then its values by column, which
+     * are null when it has the wrong number of fields.
      *
-     * @return Generator<int, array<string, string>|null>
+     * @return Generator<int, array{list<string>, array<string, string>|null}, mixed, list<string>> the
+     *                                                                        header is returned
      *
      * @throws RuntimeException when the file cannot be read as a whole
      */
@@ -39,10 +41,15 @@ final class CsvReader
         while (($cells = $file->next()) !== null) {
             $line++;
 
-            yield $line => count($cells) === count($header)
-                ? array_map(static fn(int $position): string => $cells[$position], $columns)
-                : null;
+            yield $line => [
+                $cells,
+                count($cells) === count($header)
+                    ? array_map(static fn(int $position): string => $cells[$position], $columns)
+                    : null
+            ];
         }
+
+        return $header;
     }
 
     /**
@@ -56,13 +63,13 @@ final class CsvReader
         $missing = array_diff(self::COLUMNS, $names);
 
         if ($missing !== []) {
-            throw new RuntimeException('Missing columns: ' . implode(', ', $missing));
+            throw new Refusal('invalid_file', 'Missing columns: ' . implode(', ', $missing));
         }
 
         $repeated = array_intersect(self::COLUMNS, array_diff_assoc($names, array_unique($names)));
 
         if ($repeated !== []) {
-            throw new RuntimeException('Repeated columns: ' . implode(', ', $repeated));
+            throw new Refusal('invalid_file', 'Repeated columns: ' . implode(', ', $repeated));
         }
 
         return array_intersect_key(array_flip($names), array_flip(self::COLUMNS));

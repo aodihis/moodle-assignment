@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace App\Tests;
 
+use App\Db\ImportRepository;
+use App\Db\Migrations;
+use App\Db\PreviewRepository;
+use App\Modules\Import\Service;
+
 /** A database and a CSV file of the test's own. */
 abstract class ImportTestCase extends DatabaseTestCase
 {
     protected const string DATABASE = 'sync_import_test';
-    private const string HEADER = 'email,first_name,last_name,course_code,role,starts_at,ends_at,status,source_updated_at';
+    protected const string HEADER = 'email,first_name,last_name,course_code,role,starts_at,ends_at,status,source_updated_at';
 
     protected string $path;
 
@@ -56,5 +61,45 @@ abstract class ImportTestCase extends DatabaseTestCase
     protected function write(string ...$rows): void
     {
         file_put_contents($this->path, implode("\n", [self::HEADER, ...$rows]));
+    }
+
+    /** Writes 1200 rows, each with a 100 KB column that no import stores. */
+    protected function writeWide(): void
+    {
+        $note = str_repeat('a', times: 100_000);
+        $file = fopen($this->path, mode: 'wb');
+        self::assertIsResource($file);
+        fwrite($file, data: self::HEADER . ",notes\n");
+
+        for ($number = 0; $number < 1200; $number++) {
+            fwrite($file, $this->row("p{$number}@example.com") . ",{$note}\n");
+        }
+
+        fclose($file);
+    }
+
+    protected function migrate(): void
+    {
+        Migrations::migrate($this->connect(self::DATABASE));
+    }
+
+    protected function service(string $database = self::DATABASE): Service
+    {
+        $connection = $this->connect($database);
+
+        return new Service(new ImportRepository($connection), new PreviewRepository($connection));
+    }
+
+    /**
+     * Imports rows the way the command line does.
+     *
+     * @return list<string> the action and reason of each row
+     */
+    protected function apply(string ...$rows): array
+    {
+        $this->migrate();
+        $this->write(...$rows);
+
+        return $this->outcomes($this->service()->apply($this->path, static function (): void {}));
     }
 }

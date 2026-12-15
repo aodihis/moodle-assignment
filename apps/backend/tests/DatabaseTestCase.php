@@ -92,20 +92,26 @@ abstract class DatabaseTestCase extends TestCase
         $repository->transaction(function () use ($repository, $watcher, $arguments, &$run): void {
             $repository->createStaging();
             $run = $this->start(...$arguments);
-            $deadline = time() + 10;
-
-            while (
-                time() < $deadline
-                && $watcher->fetchOne(
-                    "SELECT count(*) FROM pg_stat_activity
-                    WHERE datname = current_database() AND wait_event_type = 'Lock'"
-                ) === 0
-            ) {
-                usleep(10_000);
-            }
+            $this->awaitLockWait($watcher);
         });
 
         return $this->finish($run);
+    }
+
+    /** Returns once a session of this database is waiting for a lock. */
+    protected function awaitLockWait(DbalConnection $watcher): void
+    {
+        $deadline = time() + 10;
+
+        while (
+            $watcher->fetchOne(
+                "SELECT count(*) FROM pg_stat_activity
+                WHERE datname = current_database() AND wait_event_type = 'Lock'"
+            ) === 0
+        ) {
+            self::assertLessThan($deadline, time(), 'Nothing waited for a lock');
+            usleep(10_000);
+        }
     }
 
     protected function connect(string $database): DbalConnection

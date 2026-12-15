@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 use App\Db\ImportRepository;
 use App\Db\Migrations;
+use App\Db\PreviewRepository;
 use App\Helpers\CommandLine;
 use App\Modules\Import\Report;
 use App\Modules\Import\Service;
@@ -31,7 +32,7 @@ try {
         exit(0);
     }
 
-    $service = new Service(new ImportRepository($connection));
+    $service = new Service(new ImportRepository($connection), new PreviewRepository($connection));
 
     $rows = $options['dryRun']
         ? $service->dryRun($options['file'])

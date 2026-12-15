@@ -105,7 +105,10 @@ final class ImportCommandTest extends ImportTestCase
 
         self::assertSame(1, $code);
         self::assertSame('', $output);
-        self::assertSame("The database has no tables. Run: php bin/sync create-schema\n", $errors);
+        self::assertSame(
+            "The database tables are missing or out of date. Run: php bin/sync create-schema\n",
+            $errors
+        );
         self::assertFalse(
             $this->connect(self::DATABASE)->createSchemaManager()->tablesExist(['people'])
         );
@@ -131,5 +134,15 @@ final class ImportCommandTest extends ImportTestCase
 
         self::assertSame(2, $code);
         self::assertStringContainsString('Usage:', $errors);
+    }
+
+    public function testReadsWideColumnsItDoesNotStoreWithinTheMemoryLimit(): void
+    {
+        $this->writeWide();
+
+        [$code, $output, $errors] = $this->sync('import', '--file', $this->path, '--dry-run');
+
+        self::assertSame(0, $code, $errors . substr($output, offset: -500));
+        self::assertStringContainsString('Rows: 1200.', $output);
     }
 }

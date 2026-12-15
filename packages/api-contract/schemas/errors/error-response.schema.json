@@ -17,6 +17,9 @@
             "invalid_json",
             "not_found",
             "method_not_allowed",
+            "invalid_file",
+            "file_too_large",
+            "tables_missing",
             "internal_error"
           ]
         },
