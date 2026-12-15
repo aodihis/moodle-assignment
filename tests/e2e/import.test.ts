@@ -160,6 +160,33 @@ describe('importing in the browser', () => {
     });
   }, 90_000);
 
+  it('keeps the newer data when two people apply files of the same enrolments at once', async () => {
+    const [older, newer] = await Promise.all([browser.newPage(), browser.newPage()]);
+
+    try {
+      for (const page of [older, newer]) {
+        page.setDefaultTimeout(15_000);
+        await page.goto(appUrl);
+      }
+
+      await preview(older, enrolled('student', '01'));
+      await preview(newer, enrolled('teacher', '02'));
+
+      await Promise.all([
+        older.getByRole('button', { name: 'Apply' }).click(),
+        newer.getByRole('button', { name: 'Apply' }).click(),
+      ]);
+      await older.getByRole('heading', { name: 'Import applied' }).waitFor();
+      await newer.getByRole('heading', { name: 'Import applied' }).waitFor();
+
+      await older.goto(appUrl);
+      await preview(older, enrolled('student', '01'));
+      await older.getByRole('link', { name: 'skip stale_source: 3' }).waitFor();
+    } finally {
+      await Promise.all([older.close(), newer.close()]);
+    }
+  }, 90_000);
+
   it('says why a file is refused', async () => {
     await record('refused-file', async (page) => {
       await page.getByLabel('CSV file').setInputFiles({
