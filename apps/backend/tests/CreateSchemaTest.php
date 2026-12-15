@@ -56,11 +56,6 @@ final class CreateSchemaTest extends DatabaseTestCase
         self::assertFalse($database->createSchemaManager()->tablesExist(['enrolments']));
     }
 
-    public function testRejectsAnUnknownCommand(): void
-    {
-        self::assertSame(2, $this->sync('nonsense')[0]);
-    }
-
     public function testWaitsForAnImportThatIsCreatingTheTables(): void
     {
         [$code, , $errors] = $this->syncWhileTablesAreCreated('create-schema');

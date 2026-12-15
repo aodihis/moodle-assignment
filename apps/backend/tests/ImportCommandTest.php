@@ -43,7 +43,12 @@ final class ImportCommandTest extends ImportTestCase
     {
         $out = fopen('php://memory', mode: 'w+b');
         self::assertIsResource($out);
-        $rows = [['line' => 1, 'action' => 'conflict', 'reason' => 'role_conflict_in_file']];
+
+        $rows = [
+            ['line' => 1, 'action' => 'conflict', 'reason' => 'role_conflict_in_file'],
+            ['line' => 2, 'action' => 'create', 'reason' => 'ok'],
+            ['line' => 3, 'action' => 'skip', 'reason' => 'invalid_email']
+        ];
 
         new Report()->json([], $out);
         new Report()->json($rows, $out);
@@ -54,13 +59,27 @@ final class ImportCommandTest extends ImportTestCase
         self::assertSame(
             '{"rows":[]}'
             . "\n"
-            . '{"rows":[{"line":1,"action":"conflict","reason":"role_conflict_in_file"}]}'
+            . '{"rows":[{"line":1,"action":"conflict","reason":"role_conflict_in_file"},'
+            . '{"line":2,"action":"create","reason":"ok"},'
+            . '{"line":3,"action":"skip","reason":"invalid_email"}]}'
             . "\n"
-            . "Line 1: conflict role_conflict_in_file\nconflict role_conflict_in_file: 1\n"
-            . "Rows: 1. Dry run, nothing was changed.\n"
+            . "Line 1: conflict role_conflict_in_file\nLine 3: skip invalid_email\n"
+            . "conflict role_conflict_in_file: 1\ncreate ok: 1\nskip invalid_email: 1\n"
+            . "Rows: 3. Dry run, nothing was changed.\n"
             . "Rows: 0. Import applied.\n",
             stream_get_contents($out)
         );
+    }
+
+    public function testSaysThatAnImportWasApplied(): void
+    {
+        $this->sync('create-schema');
+        $this->write($this->row('ada@example.com'));
+
+        [$code, $output] = $this->sync('import', '--file', $this->path);
+
+        self::assertSame(0, $code);
+        self::assertSame("create ok: 1\nRows: 1. Import applied.\n", $output);
     }
 
     public function testExitsWithOneAndNoReportWhenTheFileCannotBeRead(): void
@@ -90,6 +109,20 @@ final class ImportCommandTest extends ImportTestCase
         self::assertFalse(
             $this->connect(self::DATABASE)->createSchemaManager()->tablesExist(['people'])
         );
+    }
+
+    public function testExitsWithOneAndNamesADatabaseError(): void
+    {
+        $this->connect((string) getenv('DB_NAME'))->executeStatement(
+            'DROP DATABASE ' . self::DATABASE . ' WITH (FORCE)'
+        );
+        $this->write($this->row('ada@example.com'));
+
+        [$code, $output, $errors] = $this->sync('import', '--file', $this->path);
+
+        self::assertSame(1, $code);
+        self::assertSame('', $output);
+        self::assertStringStartsWith('Database error: ', $errors);
     }
 
     public function testExitsWithTwoOnBadArguments(): void

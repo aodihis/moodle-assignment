@@ -7,7 +7,7 @@ description: Invoke whenever writing, changing, reviewing, or sweeping tests. Au
 
 Two modes share one value bar. Authoring mode gates every new or changed test at write time. Audit mode sweeps existing tests that re-assert the source, duplicate stronger proof, couple to implementation, or keep test-only production seams alive. Optimize for confidence, not for the number of tests deleted.
 
-Coverage is not evidence of quality. This project has no coverage threshold.
+Coverage is not evidence of quality. The [testing rules](../../../docs/rules/testing.md) require 90% line coverage, but that number never justifies a test.
 
 ## Authoring gate
 

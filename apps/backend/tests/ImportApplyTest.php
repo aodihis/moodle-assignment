@@ -42,6 +42,7 @@ final class ImportApplyTest extends ImportTestCase
         ];
 
         $this->apply(...$rows);
+        self::assertSame(['ada@example.com King'], $this->people());
         $stored = $this->versions();
         $again = $this->apply(...$rows);
 
