@@ -1,6 +1,6 @@
 ---
 name: feature-screenshots
-description: Use when capturing screenshots of a UI feature in apps/frontend as evidence for a pull request, changelog or docs: a page, dialog, form, menu, card, or any other piece of UI. Covers running the app, isolating the feature, focused crops, consistent sizes across a set, states to cover, and adding the images to a PR.
+description: Use when capturing screenshots of a UI feature in apps/frontend as evidence for a pull request, changelog or docs: a page, dialog, form, menu, card, or any other piece of UI. Covers taking them from the end-to-end tests, isolating the feature, focused crops, consistent sizes across a set, states to cover, and adding the images to a PR.
 ---
 
 # Feature Screenshots
@@ -16,17 +16,15 @@ Do not capture screenshots for a change that has no visible effect. Say that no 
 
 When the evidence needs several steps in order, use the `feature-video` skill instead.
 
-**Exception:** if no browser or screenshot tool is available in the session, skip the evidence. Do not install a tool, write a mock-up, or ask the user to supply images. Say that screenshots were skipped because no tool was available, and continue with the rest of the task.
+**Exception:** if the end-to-end tests cannot run, because Docker or Playwright's Chromium is missing, skip the evidence. Do not write a mock-up or ask the user to supply images. Say why screenshots were skipped, and continue with the rest of the task.
 
-Screenshots of `apps/frontend` come from the Playwright tests in `tests/e2e/`, never from browser tools. Take them with `shot()` in the test that covers the feature and run `moon run tests:test`. The images are in `tests/e2e/output/`. The steps below on cropping, states and uploading apply to them.
+## 1) Take them from the end-to-end tests
 
-## 1) Run the app
+Screenshots come from the Playwright tests in `tests/e2e/`, never from browser tools. The tests start the app themselves, on an empty database of their own. `README.md` says what they need.
 
-1. Check `README.md` for the current way to start the app. At the time of writing, `pnpm install` then `moon run frontend:dev` starts the Vite dev server.
-2. The backend has no application code yet. When a feature needs it, start the database with `docker compose up -d db` and follow the README. Do not capture a screen that shows an error because a dependency was not running.
-3. Create only the data the feature needs. Use realistic, neutral sample content. Never show real user data, secrets, tokens or `.env` values in a screenshot.
-
-If the app cannot be started, say so and do not substitute a mock-up.
+1. Extend the test that covers the feature. Assert the state, then take the screenshot with `shot()`.
+2. Create only the data the feature needs, in the test. Use realistic, neutral sample content. Never show real user data, secrets, tokens or `.env` values.
+3. Run `moon run tests:test`. The images are in `tests/e2e/output/`.
 
 ## 2) Choose the style
 
@@ -36,15 +34,13 @@ If the app cannot be started, say so and do not substitute a mock-up.
 
 ## 3) Capture consistently
 
-Use the browser tools available in the session, such as Claude in Chrome (load it with the `chrome-browser` skill first) or the built-in browser. Do not install a new tool to take screenshots.
-
-1. Resize the viewport once for the whole set, for example 1280×720, and read back the real size. Every shot in a set uses the same viewport so the feature lands in the same place.
+1. Keep the viewport the tests set, so that the feature lands in the same place in every shot.
 2. Use the light theme unless the PR concerns theming. When it does, capture each theme.
 3. Put the feature in the state that proves the change. Open the dialog, focus the field, trigger the error. Do not capture the idle page.
-4. Hide anything that distracts or can change between runs: the dev tools bar, toasts that are not part of the feature, timestamps, hover states and focus rings that are not the point.
-5. Capture at the device pixel ratio the tool provides. Do not upscale.
+4. Hide anything that distracts or can change between runs: toasts that are not part of the feature, timestamps, hover states and focus rings that are not the point.
+5. Do not upscale.
 6. Review each image after capture. Retake it if the feature is clipped, the data is wrong or private data is visible.
-7. Size a crop to the whole feature. Check that no column, button or label is cut off at the edge, and move the pointer away from the feature before the capture so that it does not cover text.
+7. Size a crop to the whole feature. Check that no column, button or label is cut off at the edge.
 
 ## 4) Cover the states that matter
 
@@ -60,7 +56,7 @@ Prefer a few images that each prove something over many that look alike.
 ## 5) Name and store the files
 
 - Name each file for what it shows, in lowercase with hyphens, such as `course-form-validation-error.png`. Add `-before` and `-after` when comparing.
-- Save files in the session scratchpad directory or another location outside the repository. Do not commit screenshots, and do not add them to the repository unless the user asks for documentation images.
+- The tests write to `tests/e2e/output/`, which git ignores. Do not commit screenshots, and do not add them to the repository unless the user asks for documentation images.
 
 ## 6) Add them to the PR
 
@@ -112,4 +108,4 @@ Describe each image in one line, in a gallery. Use a table for a before and afte
 
 ## 7) Report
 
-State which images were captured, the viewport, the states covered, and anything not captured and why. If the PR has visible changes with no screenshot, say so.
+State which images were captured, the test that takes them, the viewport, the states covered, and anything not captured and why. If the PR has visible changes with no screenshot, say so.
