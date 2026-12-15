@@ -1,17 +1,20 @@
+# The later file wins, and a fresh clone has only the first.
+x-env-file: &env-file
+  - .env.example
+  - path: .env
+    required: false
+
 services:
   db:
     image: postgres:16
-    environment:
-      POSTGRES_USER: ${DB_USER:?Copy .env.example to .env}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env}
-      POSTGRES_DB: ${DB_NAME:?Copy .env.example to .env}
+    env_file: *env-file
     ports:
       - "55432:5432"
     volumes:
       - dbdata:/var/lib/postgresql/data
     healthcheck:
       # Over TCP: the server that initialises a new database listens on the socket only.
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${DB_USER}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER"]
       interval: 5s
       retries: 10
 
@@ -21,11 +24,9 @@ services:
       - ./:/app
       - vendor:/app/vendor
       - backend_vendor:/app/apps/backend/vendor
+    env_file: *env-file
     environment:
       DB_HOST: db
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_NAME: ${DB_NAME}
     depends_on:
       db:
         condition: service_healthy
