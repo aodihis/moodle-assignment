@@ -13,8 +13,9 @@ Read `moon.yml` in the project you are changing before relying on the details be
 
 - `api-contract`: Vitest, in `packages/api-contract/tests/`. Run with `moon run api-contract:test`.
 - `backend`: PHPUnit, in `apps/backend/tests/`. Run with `moon run backend:test`, inside a PHP 8.4 environment.
+- `frontend` and `ui`: Vitest, in each project's `tests/` folder. Run with `moon run frontend:test ui:test`. Tests render to HTML with `react-dom/server`; nothing simulates a browser yet.
 - `fixtures/` in `api-contract` is run by both suites. Add contract cases there, not to one suite.
-- `frontend`, `ui`, `db` and `logger` have no tests or test runner yet. Ask before adding one.
+- `db` and `logger` have no test runner. The backend suite tests their PHP. Ask before adding one.
 
 ## Testing a flow with mocks
 
@@ -83,7 +84,7 @@ it("does not enqueue when saving fails", async () => {
 
 ## Coverage
 
-No coverage threshold is configured. Do not add one without asking. What matters is that each behavior has a test that passes the [authoring gate](../test-audit/SKILL.md#authoring-gate).
+PHP and TypeScript must each keep at least 90% line coverage. The commands and exclusions are in the [testing rules](../../../docs/rules/testing.md). Do not change the threshold without asking. Coverage does not justify a test: each one still has to pass the [authoring gate](../test-audit/SKILL.md#authoring-gate).
 
 ## Before finishing
 
