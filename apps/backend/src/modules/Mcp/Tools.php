@@ -65,8 +65,7 @@ final readonly class Tools
 
         return $this->refusing(fn(): array => $this->service->applyPreview(
             $parts['id'],
-            (int) $parts['revision'],
-            static function (): void {}
+            (int) $parts['revision']
         ));
     }
 

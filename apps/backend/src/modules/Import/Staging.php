@@ -8,7 +8,7 @@ use App\Db\ImportRepository;
 use Closure;
 use RuntimeException;
 
-/** Reads a file into the staging table, where PostgreSQL classifies it. */
+/** Reads a file into the staging table, for PostgreSQL to classify. */
 final readonly class Staging
 {
     private const int BATCH_ROWS = 1000;
@@ -26,7 +26,7 @@ final readonly class Staging
     }
 
     /**
-     * Runs in the caller's transaction.
+     * Runs in the caller's transaction, and classifies nothing.
      *
      * @throws RuntimeException when the file cannot be read as a whole
      */
@@ -76,8 +76,6 @@ final readonly class Staging
         if ($batch !== []) {
             $this->repository->stage($batch);
         }
-
-        $this->repository->classify();
 
         return $records->getReturn();
     }

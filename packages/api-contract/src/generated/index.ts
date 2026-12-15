@@ -117,7 +117,7 @@ export interface ImportPreview {
 }
 
 /**
- * What applying an import did, and whether it had to wait for another one.
+ * What applying an import did.
  */
 export interface ImportResult {
   rows: number;
@@ -134,7 +134,6 @@ export interface ImportResult {
       | 'duplicate_in_file';
     count: number;
   }[];
-  waited: boolean;
 }
 
 /**

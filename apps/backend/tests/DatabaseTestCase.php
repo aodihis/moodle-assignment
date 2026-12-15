@@ -6,6 +6,7 @@ namespace App\Tests;
 
 use App\Db\Connection;
 use App\Db\ImportRepository;
+use Closure;
 use Doctrine\DBAL\Connection as DbalConnection;
 use PHPUnit\Framework\TestCase;
 
@@ -99,7 +100,7 @@ abstract class DatabaseTestCase extends TestCase
     }
 
     /** Returns once a session of this database is waiting for a lock. */
-    protected function awaitLockWait(DbalConnection $watcher): void
+    protected function awaitLockWait(DbalConnection $watcher, int $waiters = 1): void
     {
         $deadline = time() + 10;
 
@@ -107,11 +108,42 @@ abstract class DatabaseTestCase extends TestCase
             $watcher->fetchOne(
                 "SELECT count(*) FROM pg_stat_activity
                 WHERE datname = current_database() AND wait_event_type = 'Lock'"
-            ) === 0
+            ) < $waiters
         ) {
-            self::assertLessThan($deadline, time(), 'Nothing waited for a lock');
+            self::assertLessThan($deadline, time(), 'Too few waited for a lock');
             usleep(10_000);
         }
+    }
+
+    /**
+     * Runs the work while a transaction of its own holds the lock of each person, as an import does.
+     *
+     * @template T
+     *
+     * @param non-empty-list<string> $emails
+     * @param Closure(): T           $work
+     *
+     * @return T
+     */
+    protected function holdingPeople(array $emails, Closure $work): mixed
+    {
+        $repository = new ImportRepository($this->connect(static::DATABASE));
+
+        return $repository->transaction(static function () use (
+            $repository,
+            $emails,
+            $work
+        ): mixed {
+            $repository->createStaging();
+            $repository->stage(array_map(
+                static fn(int $line, string $email): array => ['line' => $line, 'email' => $email],
+                range(1, count($emails)),
+                $emails
+            ));
+            $repository->lockPeople();
+
+            return $work();
+        });
     }
 
     protected function connect(string $database): DbalConnection

@@ -36,9 +36,7 @@ try {
 
     $rows = $options['dryRun']
         ? $service->dryRun($options['file'])
-        : $service->apply($options['file'], static function (): void {
-            fwrite(STDERR, data: "Waiting for another import to finish.\n");
-        });
+        : $service->apply($options['file']);
 
     $report = new Report();
     $options['format'] === 'json'

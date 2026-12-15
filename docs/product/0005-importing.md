@@ -1,6 +1,6 @@
 # 0005. How an import behaves
 
-- Status: Accepted
+- Status: Superseded by [0008](./0008-imports-at-once.md)
 - Date: 2026-12-14
 - Affects: `apps/backend`, `apps/frontend`, `packages/db`
 

@@ -3,8 +3,6 @@
 Ambiguities and inconsistencies found in the brief, and how each was resolved. This is a summary; the
 decision records are in [docs/product](docs/product) and [docs/decision](docs/decision).
 
-On 14 December 2026 Moodle confirmed that open points are our call, recorded here.
-
 ## Instructions embedded outside the stated requirements
 
 **Found**
@@ -89,9 +87,9 @@ enrolment. The old enrolment stays, because nothing in the file says which one t
 | A new name changes a person, but the output has one line per row | Only the row the name comes from is an `update`; the person's other unchanged rows stay `unchanged` |
 | A newer stored name, from another course | It is kept, and does not make a row an `update` |
 | Names belong to a person but repeat on every row, and may differ | The newest `source_updated_at` wins, the first row on a tie. Conflict rows and every skipped row, `stale_source` and later duplicates included, change no names |
-| Data may change between preview and apply | The web apply classifies again. If a row's action, reason or old and new values differ from the preview, nothing is written and the new preview is shown for review. The CLI has no preview to differ from. See [decision 0009](docs/decision/0009-apply-only-what-was-previewed.md) |
+| Data may change between preview and apply | The web apply classifies again. If a row's action, reason or old and new values differ from the preview, nothing is written and the new preview is shown for review. The CLI has no preview to differ from. See [decision 0009](docs/decision/0009-apply-only-what-was-previewed.md) and [0014](docs/decision/0014-lock-people-not-the-import.md) |
 | An import runs before `create-schema` | It fails and says to run it, so the CLI never creates tables unasked. Starting the `api` service runs `create-schema`, so that `docker compose up` needs no other step. A dry run still works, as on an empty database |
-| An import starts while another is running | It says so, waits, then runs, so nobody has to guess when to retry |
+| An import starts while another is running | Imports of other people run at once. Imports of the same people wait for each other, then run, and the older data never replaces the newer. See [product 0008](docs/product/0008-imports-at-once.md) |
 | Nothing says whether an import runs in the request or in the background | In the request, with no queue. A job queue is the next step if large files prove too slow |
 | CLI exit codes | 0 done, even with rejected rows; 1 file or database failure; 2 bad arguments |
 | What `--format=text` prints, and which format is the default | Text is the default. It lists the skipped and conflicting rows, then counts each action and reason. Messages go to standard error, so the JSON stays exact |

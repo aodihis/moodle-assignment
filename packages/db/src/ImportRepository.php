@@ -96,6 +96,7 @@ final readonly class ImportRepository
         SQL;
 
     private const int LOCK = 1;
+    private const int STRIPES = 256;
 
     public function __construct(
         private DbalConnection $connection
@@ -140,19 +141,24 @@ final readonly class ImportRepository
     }
 
     /**
-     * Waits until no other import holds the lock, which lasts until the transaction ends. Its key
-     * only has to be the same for every import, and unlike the one migrations take.
-     *
-     * @param Closure(): void $waiting called first when there is a wait
+     * Waits until no other import holds the lock of a person in the staging table, and keeps it until
+     * the transaction ends. A person's lock is one of {@see STRIPES}, always taken in the same order.
+     * Imports of other people do not wait.
      */
-    public function lock(Closure $waiting): void
+    public function lockPeople(): void
     {
-        if (
-            $this->connection->fetchOne('SELECT pg_try_advisory_xact_lock(?)', [self::LOCK])
-            === false
-        ) {
-            $waiting();
-            $this->connection->executeStatement('SELECT pg_advisory_xact_lock(?)', [self::LOCK]);
+        $stripes = $this->connection->fetchFirstColumn(
+            'SELECT DISTINCT hashtext(email) & '
+            . (self::STRIPES - 1)
+            . ' AS stripe
+            FROM staged WHERE email IS NOT NULL ORDER BY stripe'
+        );
+
+        foreach ($stripes as $stripe) {
+            $this->connection->executeStatement('SELECT pg_advisory_xact_lock(?, ?)', [
+                self::LOCK,
+                $stripe
+            ]);
         }
     }
 

@@ -133,17 +133,11 @@ final readonly class Router
     private function apply(string $id, array $query): array
     {
         $revision = $this->schema->applyQuery($query);
-        $waited = false;
-
-        $done = $this->service->applyPreview($id, $revision, static function () use (
-            &$waited
-        ): void {
-            $waited = true;
-        });
+        $done = $this->service->applyPreview($id, $revision);
 
         $this->logger->info('Import applied', ['id' => $id, 'rows' => $done['rows']]);
 
-        return $this->json(200, [...$done, 'waited' => $waited]);
+        return $this->json(200, $done);
     }
 
     /** @return Response */

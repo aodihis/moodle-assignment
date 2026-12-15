@@ -63,7 +63,6 @@ function PreviewPage() {
     <>
       <h1 className="mb-4 text-2xl font-semibold">{applied ? 'Import applied' : 'Preview'}</h1>
 
-      {result?.waited && <p className="mb-2">It waited for another import to finish first.</p>}
       <Counts id={id} rows={(result ?? preview).rows} counts={(result ?? preview).counts} />
 
       <div className="my-4 flex flex-wrap items-center gap-4">
@@ -80,7 +79,6 @@ function PreviewPage() {
         </Link>
       </div>
 
-      {status.busy && <p>If another import is running, this one waits for it.</p>}
       {status.error && (
         <p role="alert" className="mb-4 text-red-700">
           {status.error}

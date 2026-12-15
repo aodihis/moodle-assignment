@@ -68,7 +68,7 @@ final class ImportApiApplyTest extends ApiTestCase
 
         $done = $this->checked(200, 'imports/result', $this->applyOf($id));
 
-        self::assertFalse($done->waited);
+        self::assertSame(1, $done->rows);
         self::assertSame(2, $this->stored());
     }
 
