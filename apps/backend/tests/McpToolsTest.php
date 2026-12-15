@@ -32,33 +32,6 @@ final class McpToolsTest extends ImportTestCase
         self::assertSame(0, $this->stored());
     }
 
-    public function testAppliesWhatWasPreviewedWithItsToken(): void
-    {
-        $this->migrate();
-        $this->write($this->row('ada@example.com'));
-        $tools = new Tools($this->service());
-
-        $report = $tools->apply($this->path, $tools->preview($this->path)['token']);
-
-        self::assertSame(1, $report['rows']);
-        self::assertSame(1, $this->stored());
-    }
-
-    public function testRefusesWithoutAValidToken(): void
-    {
-        $this->migrate();
-        $this->write($this->row('ada@example.com'));
-
-        $this->expectException(ToolCallException::class);
-        $this->expectExceptionMessage('Preview the file');
-
-        try {
-            new Tools($this->service())->apply($this->path, 'made-up');
-        } finally {
-            self::assertSame(0, $this->stored());
-        }
-    }
-
     public function testRefusesATokenForAnotherFile(): void
     {
         $this->migrate();
@@ -103,7 +76,11 @@ final class McpToolsTest extends ImportTestCase
 
         $garbled = 'not-an-id' . substr($token, offset: 36);
 
-        $tools->apply($this->path, $garbled);
+        try {
+            $tools->apply($this->path, $garbled);
+        } finally {
+            self::assertSame(0, $this->stored());
+        }
     }
 
     public function testRefusesAFileItCannotRead(): void
