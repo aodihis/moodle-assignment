@@ -12,15 +12,31 @@ Monorepo managed by [moon](https://moonrepo.dev).
 | `ui` | `packages/ui` | React components used by the frontend |
 | `tests` | `tests` | Vitest end-to-end and integration tests |
 
+The Docker images and their settings are in `infra/`.
+
 ```
 backend  ──► db, logger
 backend  ──► api-contract ◄── frontend ──► ui
 ```
 
+## Run
+
+```sh
+docker compose up
+```
+
+This starts PostgreSQL, creates the tables, and serves the UI at http://localhost:5173 and the API at
+http://127.0.0.1:8000. It needs only Docker. The first start installs dependencies, so it takes
+longer. There is no login, so both ports are published on this machine only.
+
+Compose does not rebuild an image that exists, so after a change under `infra/` run
+`docker compose up --build`. On Linux, run `pnpm install` before the first `docker compose up` if you
+also develop on the host, or Docker creates the `node_modules` folders as root.
+
 ## Setup
 
-PHP runs in Docker, so it needs no local PHP or Composer. The TypeScript projects need moon 2.x,
-Node 24 and pnpm 11.
+For development. PHP runs in Docker, so it needs no local PHP or Composer. The TypeScript projects
+need moon 2.x, Node 24 and pnpm 11.
 
 `pnpm install` also turns on a `pre-push` git hook that runs lint, format check and tests. It needs
 Docker running. Pull requests run the same checks.
@@ -60,9 +76,10 @@ docker compose run --rm api php bin/sync import --file /app/enrolments.csv --dry
 
 ## Web UI
 
+`docker compose up` serves it. To work on it with hot reload, run Vite on the host instead:
+
 ```sh
-docker compose up -d api
-docker compose run --rm api php bin/sync create-schema
+docker compose up -d --wait api
 moon run frontend:dev
 ```
 
@@ -83,8 +100,7 @@ moon run tests:test
 ## HTTP API
 
 ```sh
-docker compose up -d api
-docker compose run --rm api php bin/sync create-schema
+docker compose up -d --wait api
 curl -F file=@enrolments.csv http://127.0.0.1:8000/api/imports
 ```
 
@@ -98,7 +114,7 @@ curl -F file=@enrolments.csv http://127.0.0.1:8000/api/imports
 
 Request and response shapes are the `imports/` schemas in `packages/api-contract`. Errors follow
 `errors/error-response`; without the tables every import request answers 503. Uploads are limited to
-256 MB. There is no login, so the port is published on this machine only.
+256 MB.
 
 ## Database
 
