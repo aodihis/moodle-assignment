@@ -25,3 +25,7 @@ found it, a test reproduced it, and apply now names the preview revision that wa
 direct database edit between the comparison and the write could be overwritten. An AI code review
 found it. The first fix locked `people` and `enrolments` for CLI imports too, while they were still
 reading the file; a second AI review caught that, and only the web apply locks them now.
+
+**A preview read from two moments.** The AI-written preview classified the rows and then read the old
+values in a second statement, so an import committing in between left an "update" with no old values.
+An AI review of the pull request found it, a test reproduced it, and a preview now reads one snapshot.

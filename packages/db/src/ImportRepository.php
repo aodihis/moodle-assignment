@@ -125,13 +125,18 @@ final readonly class ImportRepository
      *
      * @template T
      *
-     * @param Closure(): T $work
+     * @param Closure(): T                     $work
+     * @param 'READ COMMITTED'|'REPEATABLE READ' $isolation the latter shows every statement the same data
      *
      * @return T
      */
-    public function transaction(Closure $work): mixed
+    public function transaction(Closure $work, string $isolation = 'READ COMMITTED'): mixed
     {
-        return $this->connection->transactional($work);
+        return $this->connection->transactional(function () use ($work, $isolation): mixed {
+            $this->connection->executeStatement('SET TRANSACTION ISOLATION LEVEL ' . $isolation);
+
+            return $work();
+        });
     }
 
     /**

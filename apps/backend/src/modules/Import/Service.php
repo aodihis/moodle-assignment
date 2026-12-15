@@ -75,9 +75,10 @@ final readonly class Service
     {
         $this->requireTables();
 
-        $id = $this->repository->transaction(fn(): string => $this->previews->keep($this->staging->loadWithCells(
-            $path
-        )));
+        $id = $this->repository->transaction(
+            fn(): string => $this->previews->keep($this->staging->loadWithCells($path)),
+            'REPEATABLE READ'
+        );
 
         return ['id' => $id, 'revision' => $this->header($id)['revision'], ...$this->summary($id)];
     }

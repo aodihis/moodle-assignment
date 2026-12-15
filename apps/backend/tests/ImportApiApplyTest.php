@@ -72,6 +72,39 @@ final class ImportApiApplyTest extends ApiTestCase
         self::assertSame(2, $this->stored());
     }
 
+    public function testPreviewsFromOneSnapshotWhileTheDataChanges(): void
+    {
+        $this->apply($this->row('ada@example.com'));
+        $this->changeRoleWhileAPreviewIsKept();
+
+        $id = $this->upload($this->row(
+            'ada@example.com',
+            role: 'teacher',
+            updated: '2026-03-01'
+        ))->id;
+
+        self::assertSame('student', $this->rows($id)->rows[0]->changes->role->old);
+    }
+
+    /** Another session commits after the file is classified, before its rows are kept. */
+    private function changeRoleWhileAPreviewIsKept(): void
+    {
+        $database = $this->connect(self::DATABASE);
+        $database->executeStatement('CREATE EXTENSION dblink');
+        $database->executeStatement(<<<'SQL'
+            CREATE FUNCTION change_role() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN
+                PERFORM dblink_exec(
+                    format('dbname=%s user=%s', current_database(), current_user),
+                    'UPDATE enrolments SET role = ''teacher'''
+                );
+                RETURN NEW;
+            END $$
+            SQL);
+        $database->executeStatement('CREATE TRIGGER change_role AFTER INSERT ON imports
+            FOR EACH ROW EXECUTE FUNCTION change_role()');
+    }
+
     public function testAppliesAPreviewOnlyOnce(): void
     {
         $this->migrate();
