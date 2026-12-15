@@ -20,7 +20,9 @@ $service = new Service(new ImportRepository($connection), new PreviewRepository(
 $path = (string) parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
 if ($path === '/mcp') {
-    $response = new McpRouter(new Tools($service))->handle(ServerRequest::fromGlobals());
+    $response = new McpRouter(new Tools($service), new JsonLogger())->handle(
+        ServerRequest::fromGlobals()
+    );
 
     http_response_code($response->getStatusCode());
 

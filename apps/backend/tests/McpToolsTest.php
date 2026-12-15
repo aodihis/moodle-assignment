@@ -91,6 +91,21 @@ final class McpToolsTest extends ImportTestCase
         $tools->apply($this->path, $token);
     }
 
+    public function testRefusesATokenWhoseIdIsNotAnId(): void
+    {
+        $this->migrate();
+        $this->write($this->row('ada@example.com'));
+        $tools = new Tools($this->service());
+        $token = $tools->preview($this->path)['token'];
+
+        $this->expectException(ToolCallException::class);
+        $this->expectExceptionMessage('Preview the file');
+
+        $garbled = 'not-an-id' . substr($token, offset: 36);
+
+        $tools->apply($this->path, $garbled);
+    }
+
     public function testRefusesAFileItCannotRead(): void
     {
         $this->migrate();

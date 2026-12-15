@@ -13,6 +13,8 @@ use SensitiveParameter;
 /** The import as MCP tools, applying only what a token's preview showed. */
 final readonly class Tools
 {
+    private const string SHAPE = '#^(?<id>[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.(?<revision>\d+)\.(?<fingerprint>[0-9a-f]{64})\z#';
+
     public function __construct(
         private Service $service
     ) {
@@ -51,23 +53,19 @@ final readonly class Tools
      */
     public function apply(string $path, #[SensitiveParameter] string $token): array
     {
-        $parts = explode('.', $token);
-
-        if (count($parts) !== 3 || !ctype_digit($parts[1])) {
+        if (preg_match(self::SHAPE, $token, $parts) !== 1) {
             throw new ToolCallException('Preview the file with preview_import to get a token.');
         }
 
-        [$id, $revision, $fingerprint] = $parts;
-
-        if (!hash_equals($fingerprint, $this->fingerprint($path))) {
+        if (!hash_equals($parts['fingerprint'], $this->fingerprint($path))) {
             throw new ToolCallException(
                 'The token is for another file, or the file changed. Preview it again.'
             );
         }
 
         return $this->refusing(fn(): array => $this->service->applyPreview(
-            $id,
-            (int) $revision,
+            $parts['id'],
+            (int) $parts['revision'],
             static function (): void {}
         ));
     }

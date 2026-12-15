@@ -8,12 +8,14 @@ use Mcp\Server\Server;
 use Mcp\Server\Transport\StreamableHttpTransport;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Log\LoggerInterface;
 
 /** The MCP server over Streamable HTTP, at `/mcp`. */
 final readonly class Router
 {
     public function __construct(
-        private Tools $tools
+        private Tools $tools,
+        private LoggerInterface $logger
     ) {
     }
 
@@ -22,6 +24,7 @@ final readonly class Router
         /** @var ResponseInterface */
         return Server::builder()
             ->setServerInfo('Enrolment Sync', '1.0.0')
+            ->setLogger($this->logger)
             ->addTool(
                 [$this->tools, 'preview'],
                 name: 'preview_import',
