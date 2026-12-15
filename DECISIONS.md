@@ -1,6 +1,7 @@
 # Decisions
 
-Ambiguities and inconsistencies found in the brief, and how each was resolved.
+Ambiguities and inconsistencies found in the brief, and how each was resolved. This is a summary; the
+decision records are in [docs/product](docs/product) and [docs/decision](docs/decision).
 
 On 14 December 2026 Moodle confirmed that open points are our call, recorded here.
 
@@ -86,7 +87,7 @@ enrolment. The old enrolment stays, because nothing in the file says which one t
 | A newer stored name, from another course | It is kept, and does not make a row an `update` |
 | Names belong to a person but repeat on every row, and may differ | The newest `source_updated_at` wins, the first row on a tie. Conflict rows and every skipped row, `stale_source` and later duplicates included, change no names |
 | Data may change between preview and apply | The web apply classifies again. If a row's action, reason or old and new values differ from the preview, nothing is written and the new preview is shown for review. The CLI has no preview to differ from. See [decision 0009](docs/decision/0009-apply-only-what-was-previewed.md) |
-| An import runs before `create-schema` | It fails and says to run it, so tables are only created on purpose. A dry run still works, as on an empty database |
+| An import runs before `create-schema` | It fails and says to run it, so the CLI never creates tables unasked. Starting the `api` service runs `create-schema`, so that `docker compose up` needs no other step. A dry run still works, as on an empty database |
 | An import starts while another is running | It says so, waits, then runs, so nobody has to guess when to retry |
 | Nothing says whether an import runs in the request or in the background | In the request, with no queue. A job queue is the next step if large files prove too slow |
 | CLI exit codes | 0 done, even with rejected rows; 1 file or database failure; 2 bad arguments |

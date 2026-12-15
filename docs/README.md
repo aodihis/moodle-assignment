@@ -6,6 +6,9 @@
 | `product/`  | Product decisions. Same format                                  |
 | `rules/`    | Constraints and how to work in this codebase                    |
 
+`decision/` and `product/` are the record. The root [DECISIONS.md](../DECISIONS.md) summarises them for
+reviewers, so a decision written there is recorded here in the same change.
+
 ## Decision format
 
 ```md

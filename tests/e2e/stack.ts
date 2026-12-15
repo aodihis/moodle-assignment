@@ -30,16 +30,27 @@ async function answers(url: string) {
   throw new Error(`Nothing answers at ${url}.`);
 }
 
-/** Starts the API on an empty database of its own, and the UI in front of it. Returns a stop. */
+/**
+ * Starts the API on an empty database of its own, and the UI in front of it. Returns a stop. `psql`
+ * runs in the container's shell, which knows the user that `.env` gave the database.
+ */
 export async function startStack() {
-  const psql = ['compose', 'exec', '-T', 'db', 'psql', '-U', process.env.DB_USER ?? 'sync'];
+  const psql = [
+    'compose',
+    'exec',
+    '-T',
+    'db',
+    'sh',
+    '-c',
+    'psql -U "$POSTGRES_USER" -d postgres -c "$0"',
+  ];
+
   const api = ['-e', `DB_NAME=${database}`, 'api'];
 
   docker('compose', 'up', '-d', '--wait', 'db');
-  docker(...psql, '-d', 'postgres', '-c', `DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);
-  docker(...psql, '-d', 'postgres', '-c', `CREATE DATABASE ${database}`);
+  docker(...psql, `DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);
+  docker(...psql, `CREATE DATABASE ${database}`);
   docker('rm', '-f', container);
-  docker('compose', 'run', '--rm', '-T', ...api, 'php', 'bin/sync', 'create-schema');
   docker('compose', 'run', '-d', '--name', container, '-p', '127.0.0.1:8001:8000', ...api);
 
   const ui = spawn(

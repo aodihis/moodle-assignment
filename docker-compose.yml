@@ -1,60 +1,68 @@
-# Starting point. Extend as needed; the application code is yours to write.
 services:
   db:
     image: postgres:16
     environment:
-      POSTGRES_USER: ${DB_USER:-sync}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-sync}
-      POSTGRES_DB: ${DB_NAME:-sync}
+      POSTGRES_USER: ${DB_USER:?Copy .env.example to .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env}
+      POSTGRES_DB: ${DB_NAME:?Copy .env.example to .env}
     ports:
       - "55432:5432"
     volumes:
       - dbdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-sync}"]
+      # Over TCP: the server that initialises a new database listens on the socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${DB_USER}"]
       interval: 5s
       retries: 10
 
   api:
-    build: ./apps/backend
-    working_dir: /app/apps/backend
+    build: ./infra/api
     volumes:
       - ./:/app
       - vendor:/app/vendor
       - backend_vendor:/app/apps/backend/vendor
     environment:
       DB_HOST: db
-      DB_USER: ${DB_USER:-sync}
-      DB_PASSWORD: ${DB_PASSWORD:-sync}
-      DB_NAME: ${DB_NAME:-sync}
-      # The built-in server answers one request at a time without workers.
-      PHP_CLI_SERVER_WORKERS: "4"
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
     depends_on:
       db:
         condition: service_healthy
     ports:
       - "127.0.0.1:8000:8000"
-    command:
-      [
-        "php",
-        "-d", "upload_max_filesize=256M",
-        "-d", "post_max_size=0",
-        "-d", "max_execution_time=0",
-        "-d", "display_errors=0",
-        "-d", "display_startup_errors=0",
-        "-S", "0.0.0.0:8000",
-        "bin/server.php",
-      ]
+    # It listens only after installing and migrating, which takes a while the first time.
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 8000) ? 0 : 1);"]
+      # The server logs every connection, so look often only while it starts.
+      interval: 1m
+      start_interval: 2s
+      start_period: 5m
 
   web:
-    image: node:22
-    working_dir: /app/web
+    build: ./infra/web
     volumes:
       - ./:/app
-    # Replace with your frontend dev command.
-    command: ["node", "-v"]
+      # The host's node_modules are built for another system, so the container has its own.
+      - node_modules:/app/node_modules
+      - frontend_node_modules:/app/apps/frontend/node_modules
+      - api_contract_node_modules:/app/packages/api-contract/node_modules
+      - ui_node_modules:/app/packages/ui/node_modules
+      - pnpm_store:/pnpm-store
+    environment:
+      API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5173:5173"
 
 volumes:
   dbdata:
   vendor:
   backend_vendor:
+  node_modules:
+  frontend_node_modules:
+  api_contract_node_modules:
+  ui_node_modules:
+  pnpm_store:

@@ -16,6 +16,8 @@ jobs:
       - uses: moonrepo/setup-toolchain@v0
         with:
           auto-install: true
+      - name: Create .env
+        run: cp .env.example .env
       - name: Install PHP dependencies
         run: docker compose run --rm -T api sh -ec 'composer install -d /app; composer install'
       - name: Lint, format check and tests

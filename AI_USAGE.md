@@ -37,3 +37,8 @@ An AI review of the pull request found it, a test reproduced it, and a preview n
 **What the preview page forgot.** The first AI-written page sent a refused filter in the address on
 to the API, took up a newer revision while paging without saying so, and offered Apply again on an
 applied import after a reload. An AI code review found all three, and tests reproduced them.
+
+**Startup moved without its callers.** The AI moved the start command from Compose into a new image
+and checked it only where the image was built fresh. An old image, which Compose reuses, has no such
+command, and the UI did not wait while the API was still installing. An AI code review found both.
+The API now has a healthcheck, and the README says to rebuild.
