@@ -123,8 +123,24 @@ function Counts({ id, rows, counts }: CountsProps) {
   );
 }
 
-/** One page of rows, with the values an update would overwrite. */
+const IMPORTED_COLUMNS = [
+  'email',
+  'first_name',
+  'last_name',
+  'course_code',
+  'role',
+  'starts_at',
+  'ends_at',
+  'status',
+  'source_updated_at',
+];
+
+/** One page of rows, with the values an update would overwrite. Columns an import does not read are left out. */
 function Rows({ id, page }: { id: string; page: ImportRows }) {
+  const shownColumns = page.columns
+    .map((column, index) => ({ column: column.trim(), index }))
+    .filter(({ column }) => IMPORTED_COLUMNS.includes(column));
+
   const current = page.page;
   const shown = page.rows.length;
   const first = (current - 1) * page.size + 1;
@@ -135,7 +151,13 @@ function Rows({ id, page }: { id: string; page: ImportRows }) {
         <table className="w-full text-left text-sm whitespace-nowrap">
           <thead>
             <tr className="border-b">
-              {['line', 'action', 'reason', 'changes', ...page.columns].map((column, index) => (
+              {[
+                'line',
+                'action',
+                'reason',
+                'changes',
+                ...shownColumns.map(({ column }) => column),
+              ].map((column, index) => (
                 <th key={index} className="px-2 py-1">
                   {column}
                 </th>
@@ -155,9 +177,9 @@ function Rows({ id, page }: { id: string; page: ImportRows }) {
                     </div>
                   ))}
                 </td>
-                {cells.map((cell, index) => (
+                {shownColumns.map(({ index }) => (
                   <td key={index} className="px-2 py-1">
-                    {cell}
+                    {cells[index]}
                   </td>
                 ))}
               </tr>

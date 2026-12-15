@@ -17,12 +17,14 @@ function row(number: number, { course = 'MATH101', role = 'student', updated = '
 
 function csv(rows: string[]) {
   const header =
-    'email,first_name,last_name,course_code,role,starts_at,ends_at,status,source_updated_at';
+    'email,first_name,last_name,course_code,role,starts_at,ends_at,status,source_updated_at,notes';
 
   return {
     name: 'enrolments.csv',
     mimeType: 'text/csv',
-    buffer: Buffer.from(`${[header, ...rows].join('\n')}\n`),
+    buffer: Buffer.from(
+      `${[header, ...rows.map((line) => `${line},Call before term`)].join('\n')}\n`,
+    ),
   };
 }
 
@@ -39,7 +41,10 @@ const enrolled = (role: string, updated: string) =>
   range(101, 103).map((number) => row(number, { course: 'PHYS201', role, updated }));
 
 async function preview(page: Page, rows: string[]) {
+  await shot(page, 'upload-choose-file');
   await page.getByLabel('CSV file').setInputFiles(csv(rows));
+  await page.getByText('enrolments.csv').waitFor();
+  await shot(page, 'upload-file-chosen');
   await pause(page);
   await page.getByRole('button', { name: 'Preview' }).click();
   await page.getByRole('heading', { name: 'Preview' }).waitFor();
@@ -105,6 +110,9 @@ describe('importing in the browser', () => {
       await page.getByRole('link', { name: 'create ok: 20' }).waitFor();
       await page.getByRole('link', { name: 'update ok: 5' }).waitFor();
       await page.getByRole('link', { name: 'unchanged ok: 35' }).waitFor();
+      await page.getByRole('columnheader', { name: 'source_updated_at' }).waitFor();
+      expect(await page.getByRole('columnheader', { name: 'notes' }).count()).toBe(0);
+      expect(await page.getByText('Call before term').count()).toBe(0);
       await shot(page, 'preview-counts-and-changes');
 
       await page.getByRole('link', { name: 'conflict role_conflict_in_file: 2' }).click();
