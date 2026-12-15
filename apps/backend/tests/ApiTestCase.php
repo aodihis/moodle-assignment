@@ -37,11 +37,6 @@ abstract class ApiTestCase extends ImportTestCase
         return $body;
     }
 
-    protected function stored(): mixed
-    {
-        return $this->connect(self::DATABASE)->fetchOne('SELECT count(*) FROM enrolments');
-    }
-
     /**
      * @param array<string, string> $query
      * @param array<string, mixed>  $files
