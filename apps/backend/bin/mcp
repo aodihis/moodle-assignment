@@ -1,0 +1,21 @@
+<?php
+
+/**
+ * The MCP server over stdio. Run it with the API server's settings, which print no errors to standard
+ * output: `php -c /usr/local/etc/api.ini bin/mcp`.
+ */
+
+declare(strict_types=1);
+
+use App\Db\ImportRepository;
+use App\Db\PreviewRepository;
+use App\Logger\JsonLogger;
+use App\Modules\Import\Service;
+use App\Modules\Mcp\Router;
+use App\Modules\Mcp\Tools;
+
+$connection = require __DIR__ . '/bootstrap.php';
+
+$service = new Service(new ImportRepository($connection), new PreviewRepository($connection));
+
+new Router(new Tools($service), new JsonLogger())->serve();
