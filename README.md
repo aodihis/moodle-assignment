@@ -69,6 +69,10 @@ backend  ──► api-contract ◄── frontend ──► ui
 PHP runs in Docker, so it needs no local PHP or Composer. The TypeScript projects
 need moon 2.x, Node 24 and pnpm 11.
 
+In Git Bash on Windows, run `export MSYS_NO_PATHCONV=1` before the `docker compose run` commands below that
+pass an `/app` path (`composer install -d /app`, `mago`, the CLI and MCP commands), or the shell rewrites
+`/app` into a Windows path.
+
 `pnpm install` also turns on a `pre-push` git hook that runs lint, format check and tests. It needs
 Docker running. Pull requests run the same checks.
 

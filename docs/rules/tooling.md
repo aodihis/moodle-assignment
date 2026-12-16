@@ -30,4 +30,5 @@ docker compose run --rm -w /app api php vendor/bin/mago format --check apps pack
 - Give tasks `inputs` and `outputs` so caching is correct.
 - A new project sets `language` in `moon.yml` to inherit `lint` and `format`. A TypeScript one adds its own `typecheck`.
 - PHP, Composer and migrations run only in the `api` container, never with a local PHP.
+- In Git Bash on Windows, `export MSYS_NO_PATHCONV=1` first, or `/app` in the PHP commands above becomes a Windows path and they fail.
 - `.env` is never committed; commit `.env.example`.
