@@ -187,6 +187,13 @@ describe('importing in the browser', () => {
         ),
       );
 
+      const refused = newer.getByRole('alert').filter({ hasText: 'The data changed' });
+
+      if (await refused.count()) {
+        await newer.getByRole('button', { name: 'Apply' }).click();
+        await newer.getByRole('heading', { name: 'Import applied' }).waitFor();
+      }
+
       await older.goto(appUrl);
       await preview(older, newerFile);
       await older.getByRole('link', { name: 'unchanged ok: 3' }).waitFor();
