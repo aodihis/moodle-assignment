@@ -26,3 +26,9 @@ Thumbs.db
 # tool caches
 .tanstack/
 .phpunit.cache/
+
+# manual test files
+test-file/
+
+# local MCP config
+.mcp.json

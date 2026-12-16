@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const frontend = `${root}/apps/frontend`;
-const container = 'sync-e2e-api';
+export const container = 'sync-e2e-api';
 const database = 'sync_e2e';
 
 export const apiUrl = 'http://127.0.0.1:8001';

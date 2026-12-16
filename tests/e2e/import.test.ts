@@ -37,8 +37,8 @@ const shot = (page: Page, name: string) => page.screenshot({ path: `${output}/${
 const pause = (page: Page) => page.waitForTimeout(1200);
 
 /** Three enrolments of one course, in the given role and as last updated in the given month. */
-const enrolled = (role: string, updated: string) =>
-  range(101, 103).map((number) => row(number, { course: 'PHYS201', role, updated }));
+const enrolled = (role: string, updated: string, course = 'PHYS201', first = 101) =>
+  range(first, first + 2).map((number) => row(number, { course, role, updated }));
 
 async function preview(page: Page, rows: string[]) {
   await shot(page, 'upload-choose-file');
@@ -158,6 +158,52 @@ describe('importing in the browser', () => {
       await shot(page, 'data-changed-since-preview');
       await pause(page);
     });
+  }, 90_000);
+
+  it('keeps the newer data when two people apply files of the same enrolments at once', async () => {
+    const olderFile = enrolled('student', '01', 'CHEM301', 201);
+    const newerFile = enrolled('teacher', '02', 'CHEM301', 201);
+    const [older, newer] = await Promise.all([browser.newPage(), browser.newPage()]);
+
+    try {
+      for (const page of [older, newer]) {
+        page.setDefaultTimeout(15_000);
+        await page.goto(appUrl);
+      }
+
+      await preview(older, olderFile);
+      await preview(newer, newerFile);
+
+      await Promise.all([
+        older.getByRole('button', { name: 'Apply' }).click(),
+        newer.getByRole('button', { name: 'Apply' }).click(),
+      ]);
+      await Promise.all(
+        [older, newer].map((page) =>
+          page
+            .getByRole('heading', { name: 'Import applied' })
+            .or(page.getByRole('alert').filter({ hasText: 'The data changed' }))
+            .waitFor(),
+        ),
+      );
+
+      const refused = newer.getByRole('alert').filter({ hasText: 'The data changed' });
+
+      if (await refused.count()) {
+        await newer.getByRole('button', { name: 'Apply' }).click();
+        await newer.getByRole('heading', { name: 'Import applied' }).waitFor();
+      }
+
+      await older.goto(appUrl);
+      await preview(older, newerFile);
+      await older.getByRole('link', { name: 'unchanged ok: 3' }).waitFor();
+
+      await older.goto(appUrl);
+      await preview(older, olderFile);
+      await older.getByRole('link', { name: 'skip stale_source: 3' }).waitFor();
+    } finally {
+      await Promise.all([older.close(), newer.close()]);
+    }
   }, 90_000);
 
   it('says why a file is refused', async () => {
