@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Modules\Mcp;
 
 use Mcp\Server\Server;
-use Mcp\Server\Transport\StreamableHttpTransport;
-use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
+use Mcp\Server\Transport\StdioTransport;
 use Psr\Log\LoggerInterface;
 
-/** The MCP server over Streamable HTTP, at `/mcp`. */
+/** The MCP server over stdio. */
 final readonly class Router
 {
     public function __construct(
@@ -19,10 +17,10 @@ final readonly class Router
     ) {
     }
 
-    public function handle(ServerRequestInterface $request): ResponseInterface
+    /** Serves standard input and output until the client closes them. */
+    public function serve(): void
     {
-        /** @var ResponseInterface */
-        return Server::builder()
+        Server::builder()
             ->setServerInfo('Enrolment Sync', '1.0.0')
             ->setLogger($this->logger)
             ->addTool(
@@ -36,6 +34,6 @@ final readonly class Router
                 description: 'Use this only after preview_import, once the user has seen the counts and agreed to import. It writes the previewed enrolments to the database. It needs the same path and the token preview_import returned for that file, and it refuses if the file or the data changed since the preview.'
             )
             ->build()
-            ->run(new StreamableHttpTransport($request));
+            ->run(new StdioTransport(logger: $this->logger));
     }
 }

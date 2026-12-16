@@ -1,6 +1,6 @@
 # 0013. The MCP server uses the official PHP SDK
 
-- Status: Accepted
+- Status: Superseded by [0015](./0015-mcp-server-over-stdio.md)
 - Date: 2026-12-15
 - Affects: `apps/backend/bin/server.php`, `apps/backend/src/modules/Mcp`, `apps/backend/composer.json`
 

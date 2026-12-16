@@ -112,16 +112,16 @@ arguments. Errors go to standard error, so `--format=json` output stays exact.
 
 ## MCP server
 
-The API server also speaks the Model Context Protocol over Streamable HTTP, at
-http://127.0.0.1:8000/mcp, built on the official PHP SDK (`mcp/sdk`). It has two tools, and each
-takes a `path`, read inside the container:
+An MCP server over stdio, built on the official PHP SDK (`mcp/sdk`). A client starts it inside the
+running `api` container, so each `path` is read there (the repository is mounted at `/app`). It has two
+tools, and each takes a `path`:
 
 - `preview_import` changes nothing. It returns the row counts by action and reason, and a `token`.
 - `apply_import` takes the `path` and that `token`. It refuses without a token from a preview of the
   same file, if the file has changed since, or if the data changed since the preview.
 
-For Claude Code: `claude mcp add --transport http enrolment-sync http://127.0.0.1:8000/mcp`.
-Like the rest of the API it has no login, so it is published on this machine only.
+With `docker compose up` running, from the repository root, for Claude Code: `claude mcp add enrolment-sync -- docker compose exec -T api php -c /usr/local/etc/api.ini /app/apps/backend/bin/mcp`.
+In Git Bash on Windows, set `MSYS_NO_PATHCONV=1` first, or the shell rewrites `/app`. Like the rest of the API it has no login.
 
 ## Web UI
 

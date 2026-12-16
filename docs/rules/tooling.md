@@ -16,8 +16,8 @@ docker compose run --rm api composer install -d /app
 docker compose run --rm api composer install
 docker compose run --rm api composer typecheck
 docker compose run --rm api composer coverage
-docker compose run --rm -w /app api php vendor/bin/mago lint --minimum-fail-level note apps packages apps/backend/bin/sync
-docker compose run --rm -w /app api php vendor/bin/mago format --check apps packages apps/backend/bin/sync
+docker compose run --rm -w /app api php vendor/bin/mago lint --minimum-fail-level note apps packages apps/backend/bin/sync apps/backend/bin/mcp
+docker compose run --rm -w /app api php vendor/bin/mago format --check apps packages apps/backend/bin/sync apps/backend/bin/mcp
 ```
 
 - `.githooks/pre-push` runs lint, format check and the tests with coverage before a push, and
@@ -25,7 +25,7 @@ docker compose run --rm -w /app api php vendor/bin/mago format --check apps pack
   Type checks are not part of it. `pnpm install` turns the hook on.
 - To fix formatting: `moon run :format --query "language=typescript"`, and for PHP the Mago
   command above without `--check`.
-- Mago only finds `*.php` files, so `apps/backend/bin/sync` is named explicitly.
+- Mago only finds `*.php` files, so `apps/backend/bin/sync` and `apps/backend/bin/mcp` are named explicitly.
 - Task names are the same everywhere: `dev`, `build`, `test`, `lint`, `format`, `typecheck`.
 - Give tasks `inputs` and `outputs` so caching is correct.
 - A new project sets `language` in `moon.yml` to inherit `lint` and `format`. A TypeScript one adds its own `typecheck`.

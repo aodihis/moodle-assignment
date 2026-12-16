@@ -23,7 +23,6 @@
         "app/api-contract": "@dev",
         "app/db": "@dev",
         "app/logger": "@dev",
-        "guzzlehttp/psr7": "^3.6",
         "mcp/sdk": "^0.10.0"
     },
     "require-dev": {
