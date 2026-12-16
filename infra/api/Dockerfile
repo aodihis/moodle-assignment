@@ -12,7 +12,7 @@ RUN apt-get update \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Outside PHP's own configuration folder, so that only the server loads it.
+# Outside PHP's own configuration folder, so that only the API and MCP servers load it.
 COPY php.ini /usr/local/etc/api.ini
 
 # The repository is mounted here by docker-compose.yml, so no source is copied.
