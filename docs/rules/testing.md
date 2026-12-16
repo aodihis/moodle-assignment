@@ -10,5 +10,5 @@
 - `frontend` and `ui` tests render to HTML with `react-dom/server`. A `frontend` test that submits or clicks asks for `jsdom` in its file and uses `@testing-library/react`.
 - `db` and `logger` have no test runner. The backend suite tests the PHP of `db`, `logger` and `api-contract`.
 - `docker compose run --rm api composer coverage` must pass: at least 90% of PHP lines are covered. Run `docker compose build api` first if the image predates PCOV.
-- Code run in a subprocess, such as `bin/sync` in a test, is not measured. `bin/` is outside the measurement, so keep the logic elsewhere.
+- Code run in a subprocess, such as `bin/sync` or `bin/mcp` in a test, is not measured. `bin/` is outside the measurement, so keep the logic elsewhere.
 - TypeScript leaves out generated files and `apps/frontend/src/main.tsx`.
