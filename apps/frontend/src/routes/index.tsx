@@ -26,14 +26,17 @@ function UploadPage() {
   }
 
   return (
-    <>
+    <div className="mx-auto max-w-md pt-12 text-center">
       <h1 className="mb-2 text-2xl font-semibold">Enrolment Sync</h1>
-      <p className="mb-4 text-slate-600">
+      <p className="mb-8 text-slate-600">
         Upload an enrolment CSV to see what it would change. Nothing is imported until you apply it.
       </p>
 
-      <form onSubmit={handleSubmit} className="flex flex-col items-start gap-3">
-        <label className="flex cursor-pointer items-center gap-3">
+      <form
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-6 shadow-sm"
+      >
+        <label className="flex cursor-pointer flex-col gap-1">
           <input
             type="file"
             name="file"
@@ -43,22 +46,22 @@ function UploadPage() {
             className="peer sr-only"
             onChange={(event) => setFileName(event.target.files?.[0]?.name ?? '')}
           />
-          <span className="rounded border border-slate-400 bg-white px-4 py-2 font-medium hover:bg-slate-100 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-slate-900">
+          <span className="rounded border border-slate-400 px-4 py-2 font-medium hover:bg-slate-50 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-slate-900">
             Choose CSV file
           </span>
-          <span className="text-slate-600">{fileName || 'No file chosen'}</span>
+          <span className="text-sm break-all text-slate-600">{fileName || 'No file chosen'}</span>
         </label>
 
-        <Button type="submit" disabled={status.busy}>
+        <Button type="submit" disabled={status.busy} className="w-full">
           {status.busy ? 'Reading the file…' : 'Preview'}
         </Button>
       </form>
 
       {status.error && (
-        <p role="alert" className="mt-4 text-red-700">
+        <p role="alert" className="mt-4 text-left text-red-700">
           {status.error}
         </p>
       )}
-    </>
+    </div>
   );
 }

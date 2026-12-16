@@ -145,10 +145,10 @@ function Rows({ id, page }: { id: string; page: ImportRows }) {
 
   return (
     <>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm whitespace-nowrap">
-          <thead>
-            <tr className="border-b">
+      <div className="max-h-[70vh] overflow-auto rounded border border-slate-300 bg-white">
+        <table className="w-full border-separate border-spacing-0 text-left text-sm whitespace-nowrap">
+          <thead className="sticky top-0 bg-slate-100">
+            <tr>
               {[
                 'line',
                 'action',
@@ -156,19 +156,22 @@ function Rows({ id, page }: { id: string; page: ImportRows }) {
                 'changes',
                 ...shownColumns.map(({ column }) => column),
               ].map((column, index) => (
-                <th key={index} className="px-2 py-1">
+                <th
+                  key={index}
+                  className="border-r border-b border-slate-300 px-3 py-2 font-semibold text-slate-700 last:border-r-0"
+                >
                   {column}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="[&_td]:border-r [&_td]:border-b [&_td]:border-slate-200 [&_td]:px-3 [&_td]:py-1.5 [&_td:last-child]:border-r-0">
             {page.rows.map(({ line, action, reason, changes, cells }) => (
-              <tr key={line} className="border-b align-top">
-                <td className="px-2 py-1">{line}</td>
-                <td className="px-2 py-1">{action}</td>
-                <td className="px-2 py-1">{reason}</td>
-                <td className="px-2 py-1">
+              <tr key={line} className="align-top even:bg-slate-50 hover:bg-sky-50">
+                <td className="text-slate-500">{line}</td>
+                <td>{action}</td>
+                <td>{reason}</td>
+                <td>
                   {Object.entries(changes).map(([field, change]) => (
                     <div key={field}>
                       {field}: <del className="text-slate-500">{change.old}</del> → {change.new}
@@ -179,9 +182,7 @@ function Rows({ id, page }: { id: string; page: ImportRows }) {
                   ? shownColumns.map(({ index }) => cells[index])
                   : cells
                 ).map((cell, index) => (
-                  <td key={index} className="px-2 py-1">
-                    {cell}
-                  </td>
+                  <td key={index}>{cell}</td>
                 ))}
               </tr>
             ))}
